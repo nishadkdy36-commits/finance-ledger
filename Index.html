@@ -1,0 +1,3556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LedgerPro — Personal Finance & Ledger</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        :root {
+            --lime: #B8F256;
+            --lime-dark: #9FE034;
+            --lime-soft: #EBF9D3;
+            --forest: #1E4618;
+            --bg: #F4F7F0;
+            --card: #FFFFFF;
+            --ink: #141913;
+            --muted: #647062;
+            --border: #E2E9DF;
+            --emerald: #15803D;
+            --emerald-soft: #DCFCE7;
+            --crimson: #DC2626;
+            --crimson-soft: #FEE2E2;
+            --amber: #D97706;
+            --amber-soft: #FEF3C7;
+            --shadow: 0 4px 18px rgba(20, 25, 19, 0.045);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: #E7ECE3;
+            color: var(--ink);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--bg);
+            min-height: 100vh;
+            position: relative;
+            padding-bottom: 94px;
+            box-shadow: 0 0 40px rgba(20, 25, 19, 0.08);
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            background: rgba(244, 247, 240, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 13px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .brand-badge {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: var(--lime);
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 15px;
+            box-shadow: 0 2px 8px rgba(184, 242, 86, 0.45);
+        }
+
+        header h1 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            color: var(--ink);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .curr-chip {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .curr-chip strong {
+            color: var(--ink);
+        }
+
+        .menu-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+            transition: transform 0.15s ease, background 0.15s ease;
+        }
+
+        .menu-btn:active {
+            transform: scale(0.95);
+            background: var(--lime-soft);
+        }
+
+        .back-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .pill-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--ink);
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.15s ease;
+        }
+
+        .pill-btn.lime {
+            background: var(--lime);
+            border-color: var(--lime);
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        .pill-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Views */
+        .view {
+            display: none;
+            animation: fadeIn 0.18s ease;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Hero Net Card */
+        .hero-card {
+            background: var(--card);
+            margin: 14px 14px 6px;
+            padding: 18px;
+            border-radius: 22px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            background-image: radial-gradient(#E2E9DF 1px, transparent 1px);
+            background-size: 16px 16px;
+        }
+
+        .hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .hero-label {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--muted);
+        }
+
+        .hero-val {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+            color: var(--ink);
+            margin-top: 4px;
+            letter-spacing: -0.5px;
+        }
+
+        .hero-add-btn {
+            background: var(--lime);
+            color: var(--ink);
+            border: none;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 3px 10px rgba(159, 224, 52, 0.45);
+            white-space: nowrap;
+        }
+
+        .hero-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .mini-stat {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 10px 12px;
+        }
+
+        .mini-stat-lbl {
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .mini-stat-val {
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 3px;
+        }
+
+        /* Account Groups */
+        .group-block {
+            margin: 16px 14px 0;
+        }
+
+        .group-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 6px 8px;
+        }
+
+        .group-title {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+            color: var(--muted);
+        }
+
+        .group-total {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--ink);
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 2px 9px;
+            border-radius: 999px;
+        }
+
+        .card-list {
+            background: var(--card);
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .acc-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            transition: background 0.15s ease;
+            gap: 10px;
+        }
+
+        .acc-row:last-child {
+            border-bottom: none;
+        }
+
+        .acc-row:active {
+            background: var(--bg);
+        }
+
+        .acc-left {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+
+        .acc-title-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .acc-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .tag {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: var(--lime-soft);
+            color: var(--forest);
+        }
+
+        .tag.lime {
+            background: var(--lime);
+            color: var(--ink);
+        }
+
+        .tag.amber {
+            background: var(--amber-soft);
+            color: var(--amber);
+        }
+
+        .tag.crimson {
+            background: var(--crimson-soft);
+            color: var(--crimson);
+        }
+
+        .acc-sub {
+            font-size: 12px;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .acc-right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .acc-bal {
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .acc-eq {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .text-emerald { color: var(--emerald); }
+        .text-crimson { color: var(--crimson); }
+        .text-ink { color: var(--ink); }
+
+        /* Bottom Navigation */
+        nav.bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 480px;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(14px);
+            border-top: 1px solid var(--border);
+            border-radius: 22px 22px 0 0;
+            padding: 8px 6px 14px;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 25;
+            box-shadow: 0 -6px 24px rgba(20, 25, 19, 0.06);
+        }
+
+        .nav-btn {
+            width: 20%;
+            background: none;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: var(--muted);
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .nav-icon {
+            width: 42px;
+            height: 32px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.18s ease;
+        }
+
+        .nav-btn.active {
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        .nav-btn.active .nav-icon {
+            background: var(--lime);
+            color: var(--ink);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(159, 224, 52, 0.55);
+        }
+
+        /* Forms & Entry Screens */
+        .form-card {
+            background: var(--card);
+            margin: 14px 14px 0;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .field-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 16px;
+            border-bottom: 1px solid var(--border);
+            gap: 12px;
+        }
+
+        .field-row:last-child {
+            border-bottom: none;
+        }
+
+        .field-row label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+            min-width: 118px;
+        }
+
+        .field-row input,
+        .field-row select {
+            flex: 1;
+            border: none;
+            background: transparent;
+            text-align: right;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--forest);
+            outline: none;
+            width: 100%;
+        }
+
+        .field-row input.align-left {
+            text-align: left;
+            color: var(--ink);
+        }
+
+        .cat-picker-trigger {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            padding: 8px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+            cursor: pointer;
+            text-align: right;
+        }
+
+        .cat-picker-trigger.placeholder {
+            color: var(--muted);
+        }
+
+        .primary-submit-wrap {
+            padding: 16px 14px 8px;
+        }
+
+        .btn-primary-full {
+            width: 100%;
+            background: var(--lime);
+            color: var(--ink);
+            border: none;
+            padding: 14px;
+            border-radius: 16px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(159, 224, 52, 0.45);
+            transition: transform 0.15s ease;
+        }
+
+        .btn-primary-full:active {
+            transform: scale(0.98);
+        }
+
+        /* Split Transactions */
+        .split-panel {
+            background: var(--card);
+            margin: 14px 14px 0;
+            padding: 14px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .split-item {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 10px;
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .split-line {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .split-cat-btn {
+            flex: 1;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink);
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .split-item input {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 10px;
+            font-size: 13px;
+            color: var(--ink);
+            outline: none;
+        }
+
+        /* Single Account Ledger View */
+        .ledger-banner {
+            background: var(--card);
+            margin: 14px;
+            padding: 18px;
+            border-radius: 22px;
+            border: 1px solid var(--border);
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .ledger-bal-big {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 29px;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+
+        .action-card {
+            background: var(--card);
+            margin: 0 14px 14px;
+            padding: 14px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .metrics-2col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .metric-tile {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+
+        .metric-tile-lbl {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .metric-tile-val {
+            font-size: 14px;
+            font-weight: 700;
+            margin-top: 3px;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-box {
+            flex: 1;
+            min-width: 130px;
+            padding: 11px 12px;
+            border-radius: 12px;
+            border: none;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-box.lime {
+            background: var(--lime);
+            color: var(--ink);
+        }
+
+        .btn-box.outline {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--ink);
+        }
+
+        /* Debit / Credit Ledger Table */
+        .dr-cr-card {
+            background: var(--card);
+            margin: 8px 14px 18px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .dr-cr-head {
+            display: grid;
+            grid-template-columns: 1.7fr 0.8fr 0.8fr 0.95fr;
+            padding: 10px 12px;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--muted);
+            letter-spacing: 0.4px;
+        }
+
+        .dr-cr-row {
+            display: grid;
+            grid-template-columns: 1.7fr 0.8fr 0.8fr 0.95fr;
+            padding: 11px 12px;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .dr-cr-row:last-child {
+            border-bottom: none;
+        }
+
+        .dr-cr-row:active {
+            background: var(--bg);
+        }
+
+        .col-right {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Reports Suite (Matching Reference Layouts in Lime Green & Off-White) */
+        .report-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 14px 14px 0;
+            background: var(--card);
+            padding: 10px 14px;
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .month-nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .month-nav button {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--ink);
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .rep-card {
+            background: var(--card);
+            margin: 14px 14px 0;
+            padding: 18px;
+            border-radius: 22px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        /* Report Card 1: Net Worth & Accounts Summary */
+        .nw-grid {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .nw-left {
+            flex: 1;
+        }
+
+        .nw-main-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .nw-main-val {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--ink);
+            margin-top: 2px;
+        }
+
+        .nw-sub-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 12px;
+        }
+
+        .nw-divider {
+            width: 1px;
+            height: 30px;
+            background: var(--border);
+        }
+
+        .dual-bars {
+            display: flex;
+            align-items: flex-end;
+            gap: 6px;
+            height: 82px;
+            padding: 4px;
+        }
+
+        .v-bar-track {
+            width: 22px;
+            height: 74px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: flex;
+            align-items: flex-end;
+            overflow: hidden;
+        }
+
+        .v-bar-fill {
+            width: 100%;
+            border-radius: 6px;
+            transition: height 0.35s ease;
+        }
+
+        .v-bar-fill.lime { background: var(--lime); }
+        .v-bar-fill.crimson { background: var(--crimson); }
+        .v-bar-fill.emerald { background: var(--emerald); }
+
+        .nw-footer {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Report Card 2: Monthly Cash Flow */
+        .cf-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cf-month {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+        }
+
+        .cf-body {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 14px;
+            gap: 10px;
+        }
+
+        .cf-stat {
+            flex: 1;
+        }
+
+        .cf-stat.right {
+            text-align: right;
+        }
+
+        /* Report Card 3: Category Distribution Donut */
+        .donut-top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            gap: 8px;
+        }
+
+        .toggle-pills {
+            display: inline-flex;
+            background: var(--bg);
+            padding: 3px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .toggle-pill {
+            border: none;
+            background: transparent;
+            padding: 6px 12px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            cursor: pointer;
+        }
+
+        .toggle-pill.active {
+            background: var(--lime);
+            color: var(--ink);
+        }
+
+        .donut-stage {
+            position: relative;
+            width: 210px;
+            height: 210px;
+            margin: 8px auto 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .donut-center-label {
+            position: absolute;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .donut-center-type {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--muted);
+            letter-spacing: 0.6px;
+        }
+
+        .donut-center-curr {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--ink);
+            margin-top: 2px;
+        }
+
+        .cat-breakdown-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .cat-bar-row {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 9px 12px;
+            cursor: pointer;
+        }
+
+        .cat-bar-row.highlighted {
+            border-color: var(--ink);
+            background: var(--lime-soft);
+        }
+
+        .cat-bar-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .cat-progress-bg {
+            width: 100%;
+            height: 6px;
+            background: #E2E9DF;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .cat-progress-fill {
+            height: 100%;
+            border-radius: 999px;
+        }
+
+        /* Modals & Slide-Over Drawer */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(20, 25, 19, 0.48);
+            backdrop-filter: blur(3px);
+            z-index: 60;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-sheet {
+            width: 100%;
+            max-width: 480px;
+            background: var(--bg);
+            border-radius: 26px 26px 0 0;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding-bottom: 24px;
+            animation: slideUp 0.2s ease;
+        }
+
+        .modal-sheet.center-popup {
+            margin: auto 16px;
+            border-radius: 24px;
+            max-height: 82vh;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(25px); opacity: 0.7; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        /* Menu / Settings Drawer Items */
+        .menu-item-card {
+            background: var(--card);
+            margin: 12px 14px 0;
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+        }
+
+        .menu-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 16px;
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            gap: 12px;
+        }
+
+        .menu-row:last-child {
+            border-bottom: none;
+        }
+
+        .menu-row:active {
+            background: var(--bg);
+        }
+
+        .menu-icon-wrap {
+            width: 36px;
+            height: 36px;
+            border-radius: 11px;
+            background: var(--lime-soft);
+            color: var(--forest);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        /* Category Popup Chips */
+        .popup-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 14px;
+        }
+
+        .popup-chip-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--ink);
+            text-align: left;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.14s ease;
+        }
+
+        .popup-chip-btn:active,
+        .popup-chip-btn.selected {
+            background: var(--lime);
+            border-color: var(--lime);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-80px);
+            background: var(--ink);
+            color: #FFFFFF;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 120;
+            transition: transform 0.22s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <div id="toast" class="toast">Saved</div>
+
+    <!-- ==================== VIEW 1: ACCOUNTS DASHBOARD ==================== -->
+    <section id="view-accounts" class="view active">
+        <header>
+            <div class="brand-wrap">
+                <div class="brand-badge">L</div>
+                <h1>LedgerPro</h1>
+            </div>
+            <div class="header-right">
+                <button class="curr-chip" onclick="toggleDisplayCurrency()" title="Switch Display Currency">
+                    1 SAR = <strong id="hdr-rate">24.80</strong> INR
+                </button>
+                <button class="menu-btn" onclick="openMenuModal()" aria-label="Menu and Settings">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                        <line x1="4" y1="7" x2="20" y2="7"></line>
+                        <line x1="4" y1="12" x2="20" y2="12"></line>
+                        <line x1="4" y1="17" x2="20" y2="17"></line>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="hero-card" id="accounts-hero"></div>
+        <div id="accounts-groups-container"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: TRANSACTION HISTORY ==================== -->
+    <section id="view-history" class="view">
+        <header>
+            <div class="brand-wrap">
+                <div class="brand-badge">H</div>
+                <h1>History</h1>
+            </div>
+            <div class="header-right">
+                <button class="pill-btn lime" onclick="exportAllLedgersPDF()">Export PDF</button>
+                <button class="menu-btn" onclick="openMenuModal()" aria-label="Menu">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                        <line x1="4" y1="7" x2="20" y2="7"></line>
+                        <line x1="4" y1="12" x2="20" y2="12"></line>
+                        <line x1="4" y1="17" x2="20" y2="17"></line>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <div class="card-list" style="margin:14px;" id="history-list-container"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: TRANSACTION ENTRY TAB (INCOME / EXPENSE / TRANSFER) ==================== -->
+    <section id="view-entry" class="view">
+        <header>
+            <button class="back-btn" onclick="switchBottomTab('accounts')">‹ Cancel</button>
+            <h1 id="entry-screen-title">New Expense</h1>
+            <button class="pill-btn lime" onclick="saveTransactionForm()">Save</button>
+        </header>
+
+        <input type="hidden" id="tx-edit-id">
+        <input type="hidden" id="tx-entry-type" value="EXPENSE">
+
+        <div class="form-card">
+            <div class="field-row">
+                <label>Amount</label>
+                <input type="number" id="tx-amount" placeholder="0.00" step="0.01" inputmode="decimal">
+            </div>
+            <div class="field-row">
+                <label id="lbl-tx-account">Account</label>
+                <select id="tx-account" onchange="handleCrossCurrencyCheck()"></select>
+            </div>
+            <div class="field-row" id="row-tx-to-account" style="display:none;">
+                <label>To Account</label>
+                <select id="tx-to-account" onchange="handleCrossCurrencyCheck()"></select>
+            </div>
+            <div class="field-row" id="row-tx-converted" style="display:none;">
+                <label>Converted Amount</label>
+                <input type="number" id="tx-to-amount" placeholder="Target currency amount" step="0.01">
+            </div>
+
+            <!-- Upper Category Selector (Auto-launches Sub-Category Popup) -->
+            <div class="field-row" id="row-tx-cat-picker">
+                <label>Category</label>
+                <button type="button" id="btn-open-cat-popup" class="cat-picker-trigger placeholder" onclick="openUpperCategoryPopup('MAIN')">
+                    <span id="selected-cat-display">Select Category ▾</span>
+                </button>
+            </div>
+
+            <div class="field-row">
+                <label>Note / Narration</label>
+                <input type="text" id="tx-note" placeholder="Optional details">
+            </div>
+            <div class="field-row">
+                <label>Date</label>
+                <input type="date" id="tx-date">
+            </div>
+        </div>
+
+        <!-- Split Transaction Option -->
+        <div class="split-panel" id="tx-split-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:13px; font-weight:700;">Split Transaction (Optional)</span>
+                <button type="button" class="pill-btn lime" style="padding:5px 10px; font-size:11px;" onclick="addSplitLine()">+ Add Split</button>
+            </div>
+            <div id="split-lines-wrap"></div>
+        </div>
+
+        <div class="primary-submit-wrap">
+            <button type="button" class="btn-primary-full" onclick="saveTransactionForm()">Save Transaction</button>
+        </div>
+
+        <div style="padding:8px 14px 16px; display:none;" id="tx-delete-wrap">
+            <button type="button" onclick="deleteCurrentTx()" style="width:100%; padding:12px; background:var(--crimson-soft); color:var(--crimson); border:1px solid #FECACA; border-radius:14px; font-size:13px; font-weight:700; cursor:pointer;">Delete Transaction</button>
+        </div>
+    </section>
+
+    <!-- ==================== VIEW 4: SINGLE ACCOUNT LEDGER (DR / CR) ==================== -->
+    <section id="view-ledger" class="view">
+        <header>
+            <button class="back-btn" onclick="switchBottomTab('accounts')">‹ Accounts</button>
+            <h1 id="ledger-hdr-title">Ledger</h1>
+            <div class="header-right">
+                <button class="pill-btn" onclick="openEditLedgerModal()">Edit</button>
+                <button class="pill-btn lime" onclick="exportSingleLedgerPDF()">PDF</button>
+            </div>
+        </header>
+
+        <div class="ledger-banner">
+            <div style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px;" id="ledger-cat-badge">BANK & CASH • SAR</div>
+            <div class="ledger-bal-big" id="ledger-main-balance">0.00 SAR</div>
+            <div style="font-size:12px; color:var(--muted); margin-top:4px;" id="ledger-sub-info"></div>
+        </div>
+
+        <!-- Dynamic Controls for EMI / Chitty / Credit Card -->
+        <div id="ledger-module-controls"></div>
+
+        <div style="padding:0 18px 6px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px;">Debit / Credit Statement</span>
+            <span style="font-size:11px; color:var(--muted);">Tap row to edit</span>
+        </div>
+
+        <div class="dr-cr-card">
+            <div class="dr-cr-head">
+                <span>Particulars</span>
+                <span class="col-right">Debit (Dr)</span>
+                <span class="col-right">Credit (Cr)</span>
+                <span class="col-right">Balance</span>
+            </div>
+            <div id="ledger-drcr-rows"></div>
+        </div>
+    </section>
+
+    <!-- ==================== VIEW 5: REPORTS & ANALYTICS DASHBOARD ==================== -->
+    <section id="view-reports" class="view">
+        <header>
+            <button class="back-btn" onclick="switchBottomTab('accounts')">‹ Back</button>
+            <h1>Reports</h1>
+            <button class="curr-chip" onclick="toggleReportCurrency()">
+                <strong id="rep-curr-label">SAR</strong> ▾
+            </button>
+        </header>
+
+        <!-- Period Switcher -->
+        <div class="report-controls">
+            <div class="month-nav">
+                <button type="button" onclick="shiftReportMonth(-1)">‹</button>
+                <span id="rep-period-label">December 2026</span>
+                <button type="button" onclick="shiftReportMonth(1)">›</button>
+            </div>
+            <span style="font-size:11px; font-weight:600; color:var(--muted);" id="rep-range-sub">1–31 Dec 2026</span>
+        </div>
+
+        <!-- Card 1: Net Worth & Accounts Summary (Matches Reference Image 1) -->
+        <div class="rep-card" id="report-networth-card"></div>
+
+        <!-- Card 2: Monthly Cash Flow (Matches Reference Image 2) -->
+        <div class="rep-card" id="report-cashflow-card"></div>
+
+        <!-- Card 3: Category Distribution Donut Chart (Matches Reference Image 3) -->
+        <div class="rep-card" style="margin-bottom:20px;">
+            <div class="donut-top-bar">
+                <div class="toggle-pills">
+                    <button type="button" class="toggle-pill" id="rep-tab-INCOME" onclick="setReportDonutType('INCOME')">INCOME</button>
+                    <button type="button" class="toggle-pill active" id="rep-tab-EXPENSE" onclick="setReportDonutType('EXPENSE')">EXPENSE</button>
+                </div>
+                <button type="button" class="pill-btn" onclick="toggleReportGranularity()">
+                    <span id="rep-change-label">Change: Category</span>
+                </button>
+            </div>
+
+            <div class="donut-stage" id="donut-chart-container"></div>
+            <div class="cat-breakdown-list" id="donut-breakdown-list"></div>
+        </div>
+    </section>
+
+    <!-- ==================== BOTTOM NAVIGATION BAR (5 TABS) ==================== -->
+    <nav class="bottom-nav">
+        <button class="nav-btn active" id="nav-accounts" onclick="switchBottomTab('accounts')">
+            <div class="nav-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                    <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1V9.5z"/>
+                </svg>
+            </div>
+            <span>Accounts</span>
+        </button>
+
+        <button class="nav-btn" id="nav-history" onclick="switchBottomTab('history')">
+            <div class="nav-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                    <circle cx="12" cy="12" r="9"/>
+                    <polyline points="12 7 12 12 15 15"/>
+                </svg>
+            </div>
+            <span>History</span>
+        </button>
+
+        <button class="nav-btn" id="nav-income" onclick="openNewEntryTab('INCOME')">
+            <div class="nav-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+            </div>
+            <span>Income</span>
+        </button>
+
+        <button class="nav-btn" id="nav-expense" onclick="openNewEntryTab('EXPENSE')">
+            <div class="nav-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                </svg>
+            </div>
+            <span>Expense</span>
+        </button>
+
+        <button class="nav-btn" id="nav-transfer" onclick="openNewEntryTab('TRANSFER')">
+            <div class="nav-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+                    <polyline points="17 1 21 5 17 9"/>
+                    <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+                    <polyline points="7 23 3 19 7 15"/>
+                    <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+                </svg>
+            </div>
+            <span>Transfer</span>
+        </button>
+    </nav>
+
+    <!-- ==================== MODAL 1: MENU & SETTINGS HUB ==================== -->
+    <div id="modal-menu" class="modal-overlay">
+        <div class="modal-sheet">
+            <header>
+                <div class="brand-wrap">
+                    <div class="brand-badge">⚙</div>
+                    <h1>Menu & Settings</h1>
+                </div>
+                <button class="pill-btn" onclick="closeOverlay('modal-menu')">Close</button>
+            </header>
+
+            <div class="menu-item-card">
+                <div class="menu-row" onclick="closeOverlay('modal-menu'); openReportsView();">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div class="menu-icon-wrap">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div style="font-size:14px; font-weight:700;">Reports & Analytics</div>
+                            <div style="font-size:12px; color:var(--muted);">Net worth, monthly cash flow & donut charts</div>
+                        </div>
+                    </div>
+                    <span style="color:var(--muted); font-weight:700;">›</span>
+                </div>
+
+                <div class="menu-row" onclick="closeOverlay('modal-menu'); openCategorySettingsModal();">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div class="menu-icon-wrap">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/>
+                                <rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div style="font-size:14px; font-weight:700;">Categories & Sub-Categories</div>
+                            <div style="font-size:12px; color:var(--muted);">Manage Income & Expense classifications</div>
+                        </div>
+                    </div>
+                    <span style="color:var(--muted); font-weight:700;">›</span>
+                </div>
+
+                <div class="menu-row" onclick="closeOverlay('modal-menu'); exportAllLedgersPDF();">
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <div class="menu-icon-wrap">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <div style="font-size:14px; font-weight:700;">Export All Ledgers (PDF)</div>
+                            <div style="font-size:12px; color:var(--muted);">Download consolidated Debit / Credit statement</div>
+                        </div>
+                    </div>
+                    <span style="color:var(--muted); font-weight:700;">›</span>
+                </div>
+            </div>
+
+            <!-- Currency & Data Management -->
+            <div style="padding:16px 18px 6px; font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.6px;">
+                Currency & Data Management
+            </div>
+            <div class="form-card" style="margin-top:4px;">
+                <div class="field-row">
+                    <label>Exchange Rate (1 SAR)</label>
+                    <input type="number" id="settings-ex-rate" step="0.01" onchange="updateExchangeRate(this.value)">
+                </div>
+                <div class="menu-row" onclick="exportBackupJSON()">
+                    <span style="font-size:14px; font-weight:600;">Export JSON Backup</span>
+                    <span class="tag lime">Download</span>
+                </div>
+                <div class="menu-row" onclick="confirmResetSampleData()">
+                    <span style="font-size:14px; font-weight:600; color:var(--crimson);">Reset Sample Data</span>
+                    <span class="tag crimson">Reset</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: CATEGORIES & SUB-CATEGORIES MANAGER ==================== -->
+    <div id="modal-cat-settings" class="modal-overlay">
+        <div class="modal-sheet">
+            <header>
+                <button class="back-btn" onclick="closeOverlay('modal-cat-settings')">‹ Done</button>
+                <h1>Categories</h1>
+                <div style="width:52px;"></div>
+            </header>
+
+            <div style="padding:12px 14px 0;">
+                <div class="toggle-pills" style="width:100%; display:flex;">
+                    <button type="button" class="toggle-pill active" id="cat-mgr-EXPENSE" style="flex:1; padding:9px;" onclick="switchCatSettingsType('EXPENSE')">Expense Categories</button>
+                    <button type="button" class="toggle-pill" id="cat-mgr-INCOME" style="flex:1; padding:9px;" onclick="switchCatSettingsType('INCOME')">Income Categories</button>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <div class="field-row">
+                    <input type="text" id="new-upper-cat-input" class="align-left" placeholder="New Upper Category (e.g., Dining, Utilities)">
+                    <button type="button" class="pill-btn lime" onclick="addUpperCategory()">+ Add</button>
+                </div>
+            </div>
+
+            <div id="cat-settings-list" style="padding:4px 0 16px;"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 3: UPPER CATEGORY & SUB-CATEGORY POPUP PICKER ==================== -->
+    <div id="modal-cat-popup" class="modal-overlay">
+        <div class="modal-sheet center-popup">
+            <header>
+                <button class="back-btn" id="popup-back-btn" onclick="handlePopupBack()">Cancel</button>
+                <h1 id="popup-picker-title">Select Category</h1>
+                <div style="width:54px;"></div>
+            </header>
+
+            <!-- Step 1: Upper Categories -->
+            <div id="popup-step-upper">
+                <div class="popup-grid" id="popup-upper-grid"></div>
+            </div>
+
+            <!-- Step 2: Sub-Categories Popup (Auto-shown after selecting Upper Category) -->
+            <div id="popup-step-sub" style="display:none;">
+                <div style="padding:12px 16px 4px; display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:12px; font-weight:700; color:var(--forest);" id="popup-chosen-upper-lbl">Category</span>
+                    <button type="button" class="pill-btn" style="padding:4px 10px; font-size:11px;" onclick="selectSubCategoryChoice('')">General / None</button>
+                </div>
+                <div class="popup-grid" id="popup-sub-grid"></div>
+
+                <!-- Quick + Add Sub-Category inside Popup -->
+                <div class="form-card" style="margin:6px 14px 14px;">
+                    <div class="field-row">
+                        <input type="text" id="quick-subcat-input" class="align-left" placeholder="Quick + Add Sub-Category...">
+                        <button type="button" class="pill-btn lime" onclick="quickAddSubCategoryInPopup()">+ Add</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 4: ADD / EDIT ACCOUNT LEDGER ==================== -->
+    <div id="modal-account-form" class="modal-overlay">
+        <div class="modal-sheet">
+            <header>
+                <button class="back-btn" onclick="closeOverlay('modal-account-form')">Cancel</button>
+                <h1 id="acc-form-title">New Account</h1>
+                <button class="pill-btn lime" onclick="saveAccountForm()">Save</button>
+            </header>
+
+            <input type="hidden" id="acc-edit-id">
+
+            <div class="form-card">
+                <div class="field-row">
+                    <label>Account Name</label>
+                    <input type="text" id="acc-name" placeholder="e.g., AlJazira Bank, Home Loan">
+                </div>
+                <div class="field-row">
+                    <label>Description</label>
+                    <input type="text" id="acc-desc" placeholder="Optional notes">
+                </div>
+                <div class="field-row">
+                    <label>Account Group</label>
+                    <select id="acc-group" onchange="updateAccountFormFields()">
+                        <option value="BANK & CASH">BANK & CASH</option>
+                        <option value="FAMILY REMITTANCE">FAMILY REMITTANCE</option>
+                        <option value="CREDIT CARDS">CREDIT CARDS</option>
+                        <option value="EMI LOANS">EMI LOANS</option>
+                        <option value="CHITTY">CHITTY</option>
+                        <option value="RECEIVABLES">RECEIVABLES</option>
+                        <option value="PAYABLES">PAYABLES</option>
+                    </select>
+                </div>
+                <div class="field-row">
+                    <label>Currency</label>
+                    <select id="acc-currency">
+                        <option value="SAR">SAR</option>
+                        <option value="INR">INR</option>
+                    </select>
+                </div>
+                <div class="field-row" id="row-acc-balance">
+                    <label id="lbl-acc-balance">Opening Balance</label>
+                    <input type="number" id="acc-balance" placeholder="0.00" step="0.01">
+                </div>
+            </div>
+
+            <!-- Credit Card Extra Config -->
+            <div class="form-card" id="cfg-credit-card" style="display:none;">
+                <div class="field-row">
+                    <label>Credit Limit</label>
+                    <input type="number" id="cc-limit" placeholder="e.g., 50000" step="0.01">
+                </div>
+                <div class="field-row">
+                    <label>Billed Statement Due</label>
+                    <input type="number" id="cc-billed-due" placeholder="0.00" step="0.01">
+                </div>
+                <div class="field-row">
+                    <label>Statement Due Date</label>
+                    <input type="date" id="cc-due-date">
+                </div>
+            </div>
+
+            <!-- EMI Loan Extra Config (Supports Distinct Last Installment Amount) -->
+            <div class="form-card" id="cfg-emi-loan" style="display:none;">
+                <div class="field-row">
+                    <label>Loan Principal / Total</label>
+                    <input type="number" id="emi-principal" placeholder="e.g., 10000" step="0.01" oninput="recalcEmiPreview()">
+                </div>
+                <div class="field-row">
+                    <label>Total Installments</label>
+                    <input type="number" id="emi-total-inst" placeholder="e.g., 10" oninput="recalcEmiPreview()">
+                </div>
+                <div class="field-row">
+                    <label>Regular Monthly EMI</label>
+                    <input type="number" id="emi-regular-amt" placeholder="Installments 1 to N-1" step="0.01" oninput="recalcEmiPreview()">
+                </div>
+                <div class="field-row">
+                    <label>Last Installment Amt</label>
+                    <input type="number" id="emi-last-amt" placeholder="Optional final installment" step="0.01">
+                </div>
+                <div class="field-row">
+                    <label>Paid Installments</label>
+                    <input type="number" id="emi-paid-inst" placeholder="0" value="0">
+                </div>
+            </div>
+
+            <!-- Chitty Extra Config -->
+            <div class="form-card" id="cfg-chitty" style="display:none;">
+                <div class="field-row">
+                    <label>Chitty Total Value</label>
+                    <input type="number" id="chitty-value" placeholder="e.g., 10000" step="0.01">
+                </div>
+                <div class="field-row">
+                    <label>Monthly Installment</label>
+                    <input type="number" id="chitty-monthly" placeholder="e.g., 500" step="0.01">
+                </div>
+                <div class="field-row">
+                    <label>Total Months</label>
+                    <input type="number" id="chitty-total-months" placeholder="e.g., 20">
+                </div>
+                <div class="field-row">
+                    <label>Paid Months</label>
+                    <input type="number" id="chitty-paid-months" placeholder="0" value="0">
+                </div>
+                <div class="field-row">
+                    <label>Prize Status</label>
+                    <select id="chitty-prize-status">
+                        <option value="UNPRIZED">Active (Not Prized Yet)</option>
+                        <option value="PRIZED">Prized (Prize Received)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="padding:16px 14px 4px; display:none;" id="acc-delete-wrap">
+                <button type="button" onclick="deleteCurrentAccount()" style="width:100%; padding:13px; background:var(--crimson-soft); color:var(--crimson); border:1px solid #FECACA; border-radius:14px; font-size:14px; font-weight:700; cursor:pointer;">Delete Account Ledger</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 5: PAY EMI / CHITTY INSTALLMENT ==================== -->
+    <div id="modal-pay-installment" class="modal-overlay">
+        <div class="modal-sheet center-popup">
+            <header>
+                <button class="back-btn" onclick="closeOverlay('modal-pay-installment')">Cancel</button>
+                <h1 id="inst-modal-title">Pay Installment</h1>
+                <button class="pill-btn lime" onclick="confirmPayInstallment()">Confirm</button>
+            </header>
+
+            <div class="form-card">
+                <div class="field-row">
+                    <label>Installment #</label>
+                    <input type="text" id="inst-num-display" readonly>
+                </div>
+                <div class="field-row">
+                    <label>Installment Amount</label>
+                    <input type="number" id="inst-pay-amount" step="0.01">
+                </div>
+                <div class="field-row">
+                    <label>Pay From Account</label>
+                    <select id="inst-source-acc"></select>
+                </div>
+                <div class="field-row">
+                    <label>Payment Date</label>
+                    <input type="date" id="inst-pay-date">
+                </div>
+            </div>
+            <p id="inst-final-note" style="padding:12px 18px 0; font-size:12px; color:var(--forest); font-weight:600;"></p>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 6: CHITTY PRIZED PAYOUT ==================== -->
+    <div id="modal-chitty-prized" class="modal-overlay">
+        <div class="modal-sheet center-popup">
+            <header>
+                <button class="back-btn" onclick="closeOverlay('modal-chitty-prized')">Cancel</button>
+                <h1>Chitty Prized</h1>
+                <button class="pill-btn lime" onclick="confirmChittyPrized()">Credit Prize</button>
+            </header>
+
+            <div class="form-card">
+                <div class="field-row">
+                    <label>Prized at Month #</label>
+                    <input type="number" id="chitty-prize-month">
+                </div>
+                <div class="field-row">
+                    <label>Prize Payout Amount</label>
+                    <input type="number" id="chitty-prize-payout" step="0.01">
+                </div>
+                <div class="field-row">
+                    <label>Credit To Account</label>
+                    <select id="chitty-prize-dest-acc"></select>
+                </div>
+                <div class="field-row">
+                    <label>Date Received</label>
+                    <input type="date" id="chitty-prize-date">
+                </div>
+            </div>
+            <p style="padding:12px 18px 0; font-size:12px; color:var(--muted); line-height:1.4;">
+                Credits the net prize payout into your chosen Bank/Cash account and tracks remaining monthly installments as payable liability.
+            </p>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 7: CREDIT CARD STATEMENT GENERATOR ==================== -->
+    <div id="modal-cc-statement" class="modal-overlay">
+        <div class="modal-sheet center-popup">
+            <header>
+                <button class="back-btn" onclick="closeOverlay('modal-cc-statement')">Cancel</button>
+                <h1>Generate Statement</h1>
+                <button class="pill-btn lime" onclick="confirmGenerateStatement()">Generate</button>
+            </header>
+
+            <div class="form-card">
+                <div class="field-row">
+                    <label>Unbilled Spends</label>
+                    <input type="number" id="stmt-amount" step="0.01">
+                </div>
+                <div class="field-row">
+                    <label>Statement Date</label>
+                    <input type="date" id="stmt-date">
+                </div>
+                <div class="field-row">
+                    <label>Payment Due Date</label>
+                    <input type="date" id="stmt-due-date">
+                </div>
+            </div>
+            <p style="padding:12px 18px 0; font-size:12px; color:var(--muted); line-height:1.4;">
+                Moves current unbilled card spends into Billed Statement Due for scheduled bill payment.
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+    // =========================================================================
+    // INITIAL STATE & PERSISTENCE (100% ENGLISH TERMINOLOGY)
+    // =========================================================================
+    const DEFAULT_STATE = {
+        exchangeRate: 24.80,
+        displayCurrency: 'SAR',
+        categories: {
+            EXPENSE: [
+                { id: 'ce_1', name: 'Food & Dining', subs: ['Groceries', 'Restaurants', 'Coffee & Snacks', 'Mess'] },
+                { id: 'ce_2', name: 'Transport & Travel', subs: ['Fuel', 'Taxi & Ride-Hail', 'Flights', 'Public Transit'] },
+                { id: 'ce_3', name: 'Bills & Utilities', subs: ['Mobile & Data', 'Home Internet', 'Electricity', 'Water'] },
+                { id: 'ce_4', name: 'Shopping & Health', subs: ['Apparel', 'Electronics', 'Pharmacy & Medical', 'Personal Care'] },
+                { id: 'ce_5', name: 'Family & Home', subs: ['Cargo & Courier', 'Home Maintenance', 'Gifts'] }
+            ],
+            INCOME: [
+                { id: 'ci_1', name: 'Salary & Allowance', subs: ['Monthly Salary', 'Overtime', 'Housing / Food Allowance', 'Annual Bonus'] },
+                { id: 'ci_2', name: 'Family Remittance', subs: ['Parents Allocation', 'Household Fund', 'Savings Transfer'] },
+                { id: 'ci_3', name: 'Other Income', subs: ['Chitty Prize Payout', 'Cashback & Rewards', 'Refunds'] }
+            ]
+        },
+        accounts: [
+            { id: 'acc_1', name: 'AlJazira Bank', desc: 'Primary Salary & Checking', group: 'BANK & CASH', currency: 'SAR', balance: 6420.00 },
+            { id: 'acc_2', name: 'Wallet Cash', desc: 'Daily Petty Cash', group: 'BANK & CASH', currency: 'SAR', balance: 185.00 },
+            { id: 'acc_3', name: 'Federal Bank NRE', desc: 'India Savings Account', group: 'BANK & CASH', currency: 'INR', balance: 28450.00 },
+            { id: 'acc_4', name: "Mother's Remittance", desc: 'Monthly Family Support Ledger', group: 'FAMILY REMITTANCE', currency: 'INR', balance: 12000.00 },
+            { id: 'acc_5', name: 'Family Household Fund', desc: 'Home Maintenance & Expenses', group: 'FAMILY REMITTANCE', currency: 'INR', balance: 18500.00 },
+            {
+                id: 'acc_6',
+                name: 'Fed Signet Credit Card',
+                desc: 'Visa Platinum Card',
+                group: 'CREDIT CARDS',
+                currency: 'INR',
+                balance: -9850.00,
+                creditLimit: 75000.00,
+                billedDue: 6200.00,
+                dueDate: '2026-12-22'
+            },
+            {
+                id: 'acc_7',
+                name: 'MacBook Pro 10-Mo EMI',
+                desc: '9 x 600 SAR + Final 580 SAR',
+                group: 'EMI LOANS',
+                currency: 'SAR',
+                balance: -1180.00,
+                principal: 5980.00,
+                totalInstallments: 10,
+                regularAmount: 600.00,
+                lastAmount: 580.00,
+                paidInstallments: 8
+            },
+            {
+                id: 'acc_8',
+                name: 'AlJazira Community Chitty',
+                desc: '10,000 SAR Pool • 20 Months',
+                group: 'CHITTY',
+                currency: 'SAR',
+                balance: 2500.00,
+                chittyValue: 10000.00,
+                monthlyInstallment: 500.00,
+                totalMonths: 20,
+                paidMonths: 5,
+                prized: false,
+                prizedMonth: null,
+                prizePayout: 0
+            },
+            { id: 'acc_9', name: 'Colleague Advance', desc: 'Short-term Receivable', group: 'RECEIVABLES', currency: 'SAR', balance: 450.00 },
+            { id: 'acc_10', name: 'Personal Credit Line', desc: 'Scheduled Repayment', group: 'PAYABLES', currency: 'INR', balance: -25000.00 }
+        ],
+        transactions: [
+            {
+                id: 'tx_101',
+                type: 'INCOME',
+                amount: 8500.00,
+                accountId: 'acc_1',
+                category: 'Salary & Allowance',
+                subCategory: 'Monthly Salary',
+                note: 'December Salary Credit',
+                date: '2026-12-01',
+                splits: []
+            },
+            {
+                id: 'tx_102',
+                type: 'EXPENSE',
+                amount: 420.00,
+                accountId: 'acc_1',
+                category: 'Food & Dining',
+                subCategory: 'Groceries',
+                note: 'Weekly Supermarket & Household',
+                date: '2026-12-03',
+                splits: [
+                    { cat: 'Food & Dining', sub: 'Groceries', note: 'Fresh Produce', amt: 290 },
+                    { cat: 'Shopping & Health', sub: 'Pharmacy & Medical', note: 'Vitamins', amt: 130 }
+                ]
+            },
+            {
+                id: 'tx_103',
+                type: 'EXPENSE',
+                amount: 3650.00,
+                accountId: 'acc_6',
+                category: 'Transport & Travel',
+                subCategory: 'Flights',
+                note: 'Airline Ticket Booking (Unbilled)',
+                date: '2026-12-04',
+                splits: []
+            },
+            {
+                id: 'tx_104',
+                type: 'TRANSFER',
+                amount: 1000.00,
+                accountId: 'acc_1',
+                toAccountId: 'acc_4',
+                toAmount: 24800.00,
+                note: 'Monthly Family Remittance',
+                date: '2026-12-05',
+                splits: []
+            }
+        ]
+    };
+
+    let state = JSON.parse(localStorage.getItem('ledgerProState_v1')) || JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let activeLedgerId = null;
+    let catSettingsType = 'EXPENSE';
+
+    // Category Popup Picker State
+    let popupContext = 'MAIN'; // 'MAIN' or split index
+    let popupTargetSplitBtn = null;
+    let tempUpperCategory = '';
+    let selectedMainUpper = '';
+    let selectedMainSub = '';
+
+    // Reports State
+    let reportDate = new Date(2026, 11, 1); // December 2026
+    let reportCurrency = 'SAR';
+    let reportDonutType = 'EXPENSE';
+    let reportBySubCategory = false;
+    let highlightedSliceIdx = -1;
+
+    function persistState() {
+        localStorage.setItem('ledgerProState_v1', JSON.stringify(state));
+    }
+
+    function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function closeOverlay(id) {
+        document.getElementById(id).classList.remove('active');
+    }
+
+    function convertCurrency(amount, fromCurr, toCurr) {
+        if (fromCurr === toCurr) return amount;
+        if (fromCurr === 'SAR' && toCurr === 'INR') return amount * state.exchangeRate;
+        if (fromCurr === 'INR' && toCurr === 'SAR') return amount / state.exchangeRate;
+        return amount;
+    }
+
+    function formatCurrency(amount, curr) {
+        const abs = Math.abs(amount);
+        const numStr = abs.toLocaleString('en-US', {
+            minimumFractionDigits: abs % 1 === 0 ? 0 : 2,
+            maximumFractionDigits: 2
+        });
+        const sign = amount < 0 ? '-' : '';
+        return curr === 'SAR' ? `${sign}${numStr} SAR` : `${sign}₹${numStr}`;
+    }
+
+    // =========================================================================
+    // BOTTOM TOOLBAR NAVIGATION (DYNAMIC LIME HIGHLIGHT ON ACTIVE TAB ONLY)
+    // =========================================================================
+    function setActiveBottomNav(navId) {
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        const target = document.getElementById(navId);
+        if (target) target.classList.add('active');
+    }
+
+    function showSection(sectionId) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(sectionId).classList.add('active');
+    }
+
+    function switchBottomTab(tab) {
+        if (tab === 'accounts') {
+            activeLedgerId = null;
+            setActiveBottomNav('nav-accounts');
+            showSection('view-accounts');
+            renderAccountsDashboard();
+        } else if (tab === 'history') {
+            setActiveBottomNav('nav-history');
+            showSection('view-history');
+            renderHistoryList();
+        }
+    }
+
+    function openNewEntryTab(type) {
+        const navMap = { INCOME: 'nav-income', EXPENSE: 'nav-expense', TRANSFER: 'nav-transfer' };
+        setActiveBottomNav(navMap[type]);
+        showSection('view-entry');
+
+        document.getElementById('tx-edit-id').value = '';
+        document.getElementById('tx-entry-type').value = type;
+        document.getElementById('entry-screen-title').textContent =
+            type === 'INCOME' ? 'New Income' : (type === 'EXPENSE' ? 'New Expense' : 'New Transfer');
+
+        document.getElementById('tx-amount').value = '';
+        document.getElementById('tx-to-amount').value = '';
+        document.getElementById('tx-note').value = '';
+        document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('split-lines-wrap').innerHTML = '';
+        document.getElementById('tx-delete-wrap').style.display = 'none';
+
+        selectedMainUpper = '';
+        selectedMainSub = '';
+        updateMainCategoryDisplay();
+
+        populateAccountSelects();
+        if (activeLedgerId) {
+            document.getElementById('tx-account').value = activeLedgerId;
+        }
+        configureEntryFormFields(type);
+    }
+
+    function toggleDisplayCurrency() {
+        state.displayCurrency = state.displayCurrency === 'SAR' ? 'INR' : 'SAR';
+        persistState();
+        renderAccountsDashboard();
+        showToast(`Display currency switched to ${state.displayCurrency}`);
+    }
+
+    // =========================================================================
+    // ACCOUNTS DASHBOARD RENDERING
+    // =========================================================================
+    function renderAccountsDashboard() {
+        document.getElementById('hdr-rate').textContent = state.exchangeRate.toFixed(2);
+        const dispCurr = state.displayCurrency;
+
+        let liquidTotal = 0;
+        let receivablesTotal = 0;
+        let payablesTotal = 0;
+
+        state.accounts.forEach(acc => {
+            const val = convertCurrency(acc.balance, acc.currency, dispCurr);
+            if (acc.group === 'BANK & CASH' || acc.group === 'FAMILY REMITTANCE') {
+                liquidTotal += val;
+            } else if (acc.group === 'RECEIVABLES' || (acc.group === 'CHITTY' && val > 0)) {
+                receivablesTotal += val;
+            } else if (val < 0) {
+                payablesTotal += Math.abs(val);
+            }
+        });
+
+        const hero = document.getElementById('accounts-hero');
+        hero.innerHTML = `
+            <div class="hero-top">
+                <div>
+                    <div class="hero-label">Available Funds (${dispCurr})</div>
+                    <div class="hero-val">${formatCurrency(liquidTotal, dispCurr)}</div>
+                </div>
+                <button class="hero-add-btn" onclick="openNewAccountModal()">+ Add Ledger</button>
+            </div>
+            <div class="hero-metrics">
+                <div class="mini-stat">
+                    <div class="mini-stat-lbl">Receivables & Pool</div>
+                    <div class="mini-stat-val text-emerald">${formatCurrency(receivablesTotal, dispCurr)}</div>
+                </div>
+                <div class="mini-stat">
+                    <div class="mini-stat-lbl">Total Liabilities</div>
+                    <div class="mini-stat-val text-crimson">${formatCurrency(payablesTotal, dispCurr)}</div>
+                </div>
+            </div>
+        `;
+
+        const container = document.getElementById('accounts-groups-container');
+        container.innerHTML = '';
+
+        const groups = [
+            'BANK & CASH',
+            'FAMILY REMITTANCE',
+            'CREDIT CARDS',
+            'EMI LOANS',
+            'CHITTY',
+            'RECEIVABLES',
+            'PAYABLES'
+        ];
+
+        groups.forEach(group => {
+            const items = state.accounts.filter(a => a.group === group);
+            if (items.length === 0) return;
+
+            const groupSum = items.reduce((acc, item) => acc + convertCurrency(item.balance, item.currency, dispCurr), 0);
+
+            const block = document.createElement('div');
+            block.className = 'group-block';
+            block.innerHTML = `
+                <div class="group-header">
+                    <span class="group-title">${group}</span>
+                    <span class="group-total">${formatCurrency(groupSum, dispCurr)}</span>
+                </div>
+            `;
+
+            const listCard = document.createElement('div');
+            listCard.className = 'card-list';
+
+            items.forEach(acc => {
+                const row = document.createElement('div');
+                row.className = 'acc-row';
+                row.onclick = () => openLedgerDetail(acc.id);
+
+                let tagMarkup = '';
+                let subLine = acc.desc || '';
+
+                if (acc.group === 'CREDIT CARDS') {
+                    const billed = acc.billedDue || 0;
+                    const totalDebt = Math.abs(Math.min(0, acc.balance));
+                    const unbilled = Math.max(0, totalDebt - billed);
+                    if (billed > 0) {
+                        tagMarkup = `<span class="tag amber">Billed: ${formatCurrency(billed, acc.currency)}</span>`;
+                    }
+                    subLine = `Unbilled: ${formatCurrency(unbilled, acc.currency)}${acc.dueDate ? ' • Due ' + acc.dueDate : ''}`;
+                } else if (acc.group === 'EMI LOANS') {
+                    const paid = acc.paidInstallments || 0;
+                    const total = acc.totalInstallments || 0;
+                    tagMarkup = `<span class="tag">${paid}/${total} Paid</span>`;
+                    const hasDiffLast = acc.lastAmount && acc.lastAmount !== acc.regularAmount;
+                    subLine = `EMI: ${formatCurrency(acc.regularAmount || 0, acc.currency)}${hasDiffLast ? ' (Final: ' + formatCurrency(acc.lastAmount, acc.currency) + ')' : ''}`;
+                } else if (acc.group === 'CHITTY') {
+                    if (acc.prized) {
+                        tagMarkup = `<span class="tag lime">Prized Mo #${acc.prizedMonth}</span>`;
+                    } else {
+                        tagMarkup = `<span class="tag">${acc.paidMonths || 0}/${acc.totalMonths || 0} Mos</span>`;
+                    }
+                    subLine = `Pool: ${formatCurrency(acc.chittyValue || 0, acc.currency)} • ${formatCurrency(acc.monthlyInstallment || 0, acc.currency)}/mo`;
+                }
+
+                const eqLine = acc.currency !== dispCurr
+                    ? `<div class="acc-eq">≈ ${formatCurrency(convertCurrency(acc.balance, acc.currency, dispCurr), dispCurr)}</div>`
+                    : '';
+
+                row.innerHTML = `
+                    <div class="acc-left">
+                        <div class="acc-title-line">
+                            <span class="acc-name">${acc.name}</span>
+                            ${tagMarkup}
+                        </div>
+                        ${subLine ? `<span class="acc-sub">${subLine}</span>` : ''}
+                    </div>
+                    <div class="acc-right">
+                        <div class="acc-bal ${acc.balance < 0 ? 'text-crimson' : 'text-ink'}">${formatCurrency(acc.balance, acc.currency)}</div>
+                        ${eqLine}
+                    </div>
+                `;
+                listCard.appendChild(row);
+            });
+
+            block.appendChild(listCard);
+            container.appendChild(block);
+        });
+    }
+
+    // =========================================================================
+    // SINGLE ACCOUNT LEDGER (DEBIT / CREDIT TABLE + EDIT + SPECIAL MODULES)
+    // =========================================================================
+    function openLedgerDetail(accId) {
+        activeLedgerId = accId;
+        setActiveBottomNav('nav-accounts');
+        showSection('view-ledger');
+        renderLedgerDetail();
+    }
+
+    function renderLedgerDetail() {
+        const acc = state.accounts.find(a => a.id === activeLedgerId);
+        if (!acc) return;
+
+        document.getElementById('ledger-hdr-title').textContent = acc.name;
+        document.getElementById('ledger-cat-badge').textContent = `${acc.group} • ${acc.currency}`;
+        const balEl = document.getElementById('ledger-main-balance');
+        balEl.textContent = formatCurrency(acc.balance, acc.currency);
+        balEl.className = `ledger-bal-big ${acc.balance < 0 ? 'text-crimson' : 'text-ink'}`;
+
+        const altCurr = acc.currency === 'SAR' ? 'INR' : 'SAR';
+        const eqStr = `≈ ${formatCurrency(convertCurrency(acc.balance, acc.currency, altCurr), altCurr)}`;
+        document.getElementById('ledger-sub-info').textContent = acc.desc ? `${acc.desc}  |  ${eqStr}` : eqStr;
+
+        const modBox = document.getElementById('ledger-module-controls');
+        modBox.innerHTML = '';
+
+        if (acc.group === 'EMI LOANS') {
+            const paid = acc.paidInstallments || 0;
+            const total = acc.totalInstallments || 0;
+            const rem = Math.max(0, total - paid);
+            const nextNum = paid + 1;
+            const isFinal = nextNum === total && acc.lastAmount > 0;
+            const nextPayAmt = rem === 0 ? 0 : (isFinal ? acc.lastAmount : (acc.regularAmount || 0));
+
+            modBox.innerHTML = `
+                <div class="action-card">
+                    <div class="metrics-2col">
+                        <div class="metric-tile">
+                            <div class="metric-tile-lbl">Installment Schedule</div>
+                            <div class="metric-tile-val">${paid} of ${total} Paid (${rem} left)</div>
+                        </div>
+                        <div class="metric-tile">
+                            <div class="metric-tile-lbl">${isFinal ? 'Final Installment #' + nextNum : 'Next Installment #' + nextNum}</div>
+                            <div class="metric-tile-val">${rem > 0 ? formatCurrency(nextPayAmt, acc.currency) : 'Completed'}</div>
+                        </div>
+                    </div>
+                    ${rem > 0 ? `
+                    <div class="btn-row">
+                        <button type="button" class="btn-box lime" onclick="openPayInstallmentModal('${acc.id}', 'EMI')">
+                            Pay Monthly EMI (${formatCurrency(nextPayAmt, acc.currency)})
+                        </button>
+                    </div>` : `<div style="font-size:12px; font-weight:700; color:var(--emerald); text-align:center;">Loan Fully Repaid</div>`}
+                </div>
+            `;
+        } else if (acc.group === 'CHITTY') {
+            const paid = acc.paidMonths || 0;
+            const total = acc.totalMonths || 0;
+            const rem = Math.max(0, total - paid);
+
+            modBox.innerHTML = `
+                <div class="action-card">
+                    <div class="metrics-2col">
+                        <div class="metric-tile">
+                            <div class="metric-tile-lbl">Chitty Pool & Monthly</div>
+                            <div class="metric-tile-val">${formatCurrency(acc.chittyValue || 0, acc.currency)} • ${formatCurrency(acc.monthlyInstallment || 0, acc.currency)}</div>
+                        </div>
+                        <div class="metric-tile">
+                            <div class="metric-tile-lbl">Status & Tenure</div>
+                            <div class="metric-tile-val">${paid}/${total} Mos • ${acc.prized ? 'Prized #' + acc.prizedMonth : 'Active'}</div>
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        ${rem > 0 ? `
+                        <button type="button" class="btn-box outline" onclick="openPayInstallmentModal('${acc.id}', 'CHITTY')">
+                            Pay Installment (${formatCurrency(acc.monthlyInstallment || 0, acc.currency)})
+                        </button>` : ''}
+                        ${!acc.prized ? `
+                        <button type="button" class="btn-box lime" onclick="openChittyPrizedModal('${acc.id}')">
+                            Chitty Prized
+                        </button>` : ''}
+                    </div>
+                </div>
+            `;
+        } else if (acc.group === 'CREDIT CARDS') {
+            const totalDebt = Math.abs(Math.min(0, acc.balance));
+            const billed = acc.billedDue || 0;
+            const unbilled = Math.max(0, totalDebt - billed);
+
+            modBox.innerHTML = `
+                <div class="action-card">
+                    <div class="metrics-2col">
+                        <div class="metric-tile">
+                            <div class="metric-tile-lbl">Unbilled Spends</div>
+                            <div class="metric-tile-val">${formatCurrency(unbilled, acc.currency)}</div>
+                        </div>
+                        <div class="metric-tile">
+                            <div class="metric-tile-lbl">Billed Statement Due</div>
+                            <div class="metric-tile-val ${billed > 0 ? 'text-crimson' : ''}">${formatCurrency(billed, acc.currency)}</div>
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button type="button" class="btn-box outline" onclick="openGenerateStatementModal('${acc.id}')">
+                            Generate Statement
+                        </button>
+                        ${billed > 0 ? `
+                        <button type="button" class="btn-box lime" onclick="initiatePayCardStatement('${acc.id}')">
+                            Pay Statement Bill
+                        </button>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render Debit / Credit Rows
+        const rowsContainer = document.getElementById('ledger-drcr-rows');
+        rowsContainer.innerHTML = '';
+
+        const accTxs = state.transactions.filter(t => t.accountId === acc.id || t.toAccountId === acc.id);
+        let netMovement = 0;
+        accTxs.forEach(t => {
+            if (t.type === 'STATEMENT') return;
+            if (t.type === 'INCOME') netMovement += t.amount;
+            else if (t.type === 'EXPENSE') netMovement -= t.amount;
+            else if (t.type === 'TRANSFER') {
+                if (t.accountId === acc.id) netMovement -= t.amount;
+                else netMovement += (t.toAmount || t.amount);
+            }
+        });
+
+        let runningBal = acc.balance - netMovement;
+
+        const openRow = document.createElement('div');
+        openRow.className = 'dr-cr-row';
+        openRow.style.background = '#FAFDF8';
+        openRow.innerHTML = `
+            <div>
+                <div style="font-weight:600; color:var(--muted);">Opening Balance</div>
+                <div style="font-size:10px; color:var(--muted);">Brought Forward</div>
+            </div>
+            <span class="col-right" style="color:var(--muted);">-</span>
+            <span class="col-right" style="color:var(--muted);">-</span>
+            <span class="col-right" style="font-weight:700;">${runningBal.toFixed(2)}</span>
+        `;
+        rowsContainer.appendChild(openRow);
+
+        accTxs.forEach(tx => {
+            let dr = 0;
+            let cr = 0;
+            let title = tx.category ? `${tx.category}${tx.subCategory ? ' › ' + tx.subCategory : ''}` : (tx.note || tx.type);
+            let sub = `${tx.date}${tx.category && tx.note ? ' • ' + tx.note : ''}`;
+
+            if (tx.type === 'STATEMENT') {
+                title = tx.note || 'Statement Generated';
+            } else if (tx.type === 'INCOME') {
+                cr = tx.amount;
+                runningBal += cr;
+            } else if (tx.type === 'EXPENSE') {
+                dr = tx.amount;
+                runningBal -= dr;
+            } else if (tx.type === 'TRANSFER') {
+                if (tx.accountId === acc.id) {
+                    dr = tx.amount;
+                    runningBal -= dr;
+                    const dest = state.accounts.find(a => a.id === tx.toAccountId);
+                    title = `To ${dest ? dest.name : 'Account'}`;
+                    sub = `${tx.date}${tx.note ? ' • ' + tx.note : ''}`;
+                } else {
+                    cr = tx.toAmount || tx.amount;
+                    runningBal += cr;
+                    const src = state.accounts.find(a => a.id === tx.accountId);
+                    title = `From ${src ? src.name : 'Account'}`;
+                    sub = `${tx.date}${tx.note ? ' • ' + tx.note : ''}`;
+                }
+            }
+
+            const rowEl = document.createElement('div');
+            rowEl.className = 'dr-cr-row';
+            rowEl.onclick = () => openEditTransaction(tx.id);
+            rowEl.innerHTML = `
+                <div style="min-width:0; padding-right:4px;">
+                    <div style="font-weight:600; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${title}</div>
+                    <div style="font-size:10px; color:var(--muted);">${sub}</div>
+                </div>
+                <span class="col-right text-crimson" style="font-weight:600;">${dr > 0 ? dr.toFixed(2) : '-'}</span>
+                <span class="col-right text-emerald" style="font-weight:600;">${cr > 0 ? cr.toFixed(2) : '-'}</span>
+                <span class="col-right" style="font-weight:700;">${runningBal.toFixed(2)}</span>
+            `;
+            rowsContainer.appendChild(rowEl);
+        });
+    }
+
+    // =========================================================================
+    // TRANSACTION HISTORY LIST
+    // =========================================================================
+    function renderHistoryList() {
+        const container = document.getElementById('history-list-container');
+        container.innerHTML = '';
+
+        if (state.transactions.length === 0) {
+            container.innerHTML = '<p style="text-align:center; padding:32px; color:var(--muted); font-size:13px;">No transactions recorded yet.</p>';
+            return;
+        }
+
+        state.transactions.slice().reverse().forEach(tx => {
+            const acc = state.accounts.find(a => a.id === tx.accountId);
+            const toAcc = tx.toAccountId ? state.accounts.find(a => a.id === tx.toAccountId) : null;
+
+            let title = tx.category ? `${tx.category}${tx.subCategory ? ' › ' + tx.subCategory : ''}` : (tx.note || tx.type);
+            let sub = `${tx.date} • ${acc ? acc.name : ''}${tx.category && tx.note ? ' • ' + tx.note : ''}`;
+
+            if (tx.type === 'TRANSFER') {
+                title = `${acc ? acc.name : ''} ➔ ${toAcc ? toAcc.name : ''}`;
+                sub = `${tx.date}${tx.note ? ' • ' + tx.note : ''}`;
+            }
+
+            const amtColor = tx.type === 'EXPENSE' ? 'text-crimson' : (tx.type === 'INCOME' ? 'text-emerald' : 'text-ink');
+            const splitTag = (tx.splits && tx.splits.length > 0) ? `<span class="tag">Split (${tx.splits.length})</span>` : '';
+
+            const row = document.createElement('div');
+            row.className = 'acc-row';
+            row.onclick = () => openEditTransaction(tx.id);
+            row.innerHTML = `
+                <div class="acc-left">
+                    <div class="acc-title-line">
+                        <span class="acc-name">${title}</span>
+                        ${splitTag}
+                    </div>
+                    <span class="acc-sub">${sub}</span>
+                </div>
+                <div class="acc-right">
+                    <div class="acc-bal ${amtColor}">${formatCurrency(tx.amount, acc ? acc.currency : 'SAR')}</div>
+                </div>
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    // =========================================================================
+    // POPUP UPPER CATEGORY -> AUTO-LAUNCH SUB-CATEGORY SELECTION
+    // =========================================================================
+    function openUpperCategoryPopup(context, splitBtnEl = null) {
+        popupContext = context;
+        popupTargetSplitBtn = splitBtnEl;
+        const type = document.getElementById('tx-entry-type').value;
+        const catType = type === 'INCOME' ? 'INCOME' : 'EXPENSE';
+        const upperList = state.categories[catType] || [];
+
+        document.getElementById('popup-picker-title').textContent = 'Select Category';
+        document.getElementById('popup-back-btn').textContent = 'Cancel';
+        document.getElementById('popup-step-upper').style.display = 'block';
+        document.getElementById('popup-step-sub').style.display = 'none';
+
+        const grid = document.getElementById('popup-upper-grid');
+        grid.innerHTML = '';
+
+        upperList.forEach(cat => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'popup-chip-btn';
+            btn.innerHTML = `<span>${cat.name}</span><span style="color:var(--muted); font-size:11px;">${(cat.subs || []).length} ›</span>`;
+            btn.onclick = () => openSubCategoryPopupStep(cat.name);
+            grid.appendChild(btn);
+        });
+
+        document.getElementById('modal-cat-popup').classList.add('active');
+    }
+
+    function openSubCategoryPopupStep(upperName) {
+        tempUpperCategory = upperName;
+        const type = document.getElementById('tx-entry-type').value;
+        const catType = type === 'INCOME' ? 'INCOME' : 'EXPENSE';
+        const catObj = (state.categories[catType] || []).find(c => c.name === upperName);
+
+        document.getElementById('popup-picker-title').textContent = 'Select Sub-Category';
+        document.getElementById('popup-back-btn').textContent = '‹ Categories';
+        document.getElementById('popup-chosen-upper-lbl').textContent = upperName;
+        document.getElementById('popup-step-upper').style.display = 'none';
+        document.getElementById('popup-step-sub').style.display = 'block';
+        document.getElementById('quick-subcat-input').value = '';
+
+        const subGrid = document.getElementById('popup-sub-grid');
+        subGrid.innerHTML = '';
+
+        const subs = (catObj && catObj.subs) ? catObj.subs : [];
+        if (subs.length === 0) {
+            subGrid.innerHTML = '<div style="grid-column:1/-1; text-align:center; padding:14px; font-size:12px; color:var(--muted);">No sub-categories yet. Add one below or choose General.</div>';
+        } else {
+            subs.forEach(sub => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'popup-chip-btn';
+                btn.innerHTML = `<span>${sub}</span><span style="color:var(--forest);">✓</span>`;
+                btn.onclick = () => selectSubCategoryChoice(sub);
+                subGrid.appendChild(btn);
+            });
+        }
+    }
+
+    function handlePopupBack() {
+        const subVisible = document.getElementById('popup-step-sub').style.display === 'block';
+        if (subVisible) {
+            openUpperCategoryPopup(popupContext, popupTargetSplitBtn);
+        } else {
+            closeOverlay('modal-cat-popup');
+        }
+    }
+
+    function quickAddSubCategoryInPopup() {
+        const input = document.getElementById('quick-subcat-input');
+        const val = input.value.trim();
+        if (!val) return showToast('Enter a sub-category name');
+
+        const type = document.getElementById('tx-entry-type').value;
+        const catType = type === 'INCOME' ? 'INCOME' : 'EXPENSE';
+        const catObj = (state.categories[catType] || []).find(c => c.name === tempUpperCategory);
+        if (catObj) {
+            if (!catObj.subs) catObj.subs = [];
+            if (!catObj.subs.includes(val)) catObj.subs.push(val);
+            persistState();
+            selectSubCategoryChoice(val);
+            showToast(`Added "${val}"`);
+        }
+    }
+
+    function selectSubCategoryChoice(subName) {
+        if (popupContext === 'MAIN') {
+            selectedMainUpper = tempUpperCategory;
+            selectedMainSub = subName;
+            updateMainCategoryDisplay();
+        } else if (popupContext === 'SPLIT' && popupTargetSplitBtn) {
+            popupTargetSplitBtn.dataset.upper = tempUpperCategory;
+            popupTargetSplitBtn.dataset.sub = subName;
+            popupTargetSplitBtn.textContent = subName ? `${tempUpperCategory} › ${subName}` : tempUpperCategory;
+        }
+        closeOverlay('modal-cat-popup');
+    }
+
+    function updateMainCategoryDisplay() {
+        const btn = document.getElementById('btn-open-cat-popup');
+        const span = document.getElementById('selected-cat-display');
+        if (selectedMainUpper) {
+            btn.classList.remove('placeholder');
+            span.textContent = selectedMainSub ? `${selectedMainUpper} › ${selectedMainSub}` : selectedMainUpper;
+        } else {
+            btn.classList.add('placeholder');
+            span.textContent = 'Select Category ▾';
+        }
+    }
+
+    // =========================================================================
+    // TRANSACTION ENTRY, SPLIT, EDIT & BALANCE ENGINE
+    // =========================================================================
+    function populateAccountSelects() {
+        const src = document.getElementById('tx-account');
+        const dst = document.getElementById('tx-to-account');
+        src.innerHTML = '';
+        dst.innerHTML = '';
+        state.accounts.forEach(acc => {
+            const opt = `<option value="${acc.id}">${acc.name} (${acc.currency})</option>`;
+            src.innerHTML += opt;
+            dst.innerHTML += opt;
+        });
+    }
+
+    function configureEntryFormFields(type) {
+        const isTransfer = type === 'TRANSFER';
+        document.getElementById('lbl-tx-account').textContent = isTransfer ? 'From Account' : 'Account';
+        document.getElementById('row-tx-to-account').style.display = isTransfer ? 'flex' : 'none';
+        document.getElementById('row-tx-cat-picker').style.display = isTransfer ? 'none' : 'flex';
+        document.getElementById('tx-split-box').style.display = isTransfer ? 'none' : 'block';
+        handleCrossCurrencyCheck();
+    }
+
+    function handleCrossCurrencyCheck() {
+        const type = document.getElementById('tx-entry-type').value;
+        if (type !== 'TRANSFER') {
+            document.getElementById('row-tx-converted').style.display = 'none';
+            return;
+        }
+        const fromAcc = state.accounts.find(a => a.id === document.getElementById('tx-account').value);
+        const toAcc = state.accounts.find(a => a.id === document.getElementById('tx-to-account').value);
+        document.getElementById('row-tx-converted').style.display =
+            (fromAcc && toAcc && fromAcc.currency !== toAcc.currency) ? 'flex' : 'none';
+    }
+
+    function addSplitLine(cat = '', sub = '', note = '', amt = '') {
+        const wrap = document.getElementById('split-lines-wrap');
+        const item = document.createElement('div');
+        item.className = 'split-item';
+        const label = cat ? (sub ? `${cat} › ${sub}` : cat) : 'Choose Category ▾';
+
+        item.innerHTML = `
+            <div class="split-line">
+                <button type="button" class="split-cat-btn" data-upper="${cat}" data-sub="${sub}" onclick="openUpperCategoryPopup('SPLIT', this)">${label}</button>
+                <button type="button" onclick="this.closest('.split-item').remove()" style="border:none; background:none; color:var(--crimson); font-weight:700; padding:4px 6px; cursor:pointer;">✕</button>
+            </div>
+            <div class="split-line">
+                <input type="text" class="sp-note" placeholder="Item note" value="${note}" style="flex:1.6;">
+                <input type="number" class="sp-amt" placeholder="Amount" value="${amt}" step="0.01" style="flex:1;">
+            </div>
+        `;
+        wrap.appendChild(item);
+    }
+
+    function openEditTransaction(txId) {
+        const tx = state.transactions.find(t => t.id === txId);
+        if (!tx || tx.type === 'STATEMENT') return;
+
+        showSection('view-entry');
+        document.getElementById('tx-edit-id').value = tx.id;
+        document.getElementById('tx-entry-type').value = tx.type;
+        document.getElementById('entry-screen-title').textContent = `Edit ${tx.type}`;
+        document.getElementById('tx-amount').value = tx.amount;
+
+        populateAccountSelects();
+        document.getElementById('tx-account').value = tx.accountId;
+        if (tx.toAccountId) document.getElementById('tx-to-account').value = tx.toAccountId;
+        if (tx.toAmount) document.getElementById('tx-to-amount').value = tx.toAmount;
+
+        selectedMainUpper = tx.category || '';
+        selectedMainSub = tx.subCategory || '';
+        updateMainCategoryDisplay();
+
+        document.getElementById('tx-note').value = tx.note || '';
+        document.getElementById('tx-date').value = tx.date;
+
+        configureEntryFormFields(tx.type);
+
+        const wrap = document.getElementById('split-lines-wrap');
+        wrap.innerHTML = '';
+        if (tx.splits) {
+            tx.splits.forEach(s => addSplitLine(s.cat || '', s.sub || '', s.note || '', s.amt || ''));
+        }
+
+        document.getElementById('tx-delete-wrap').style.display = 'block';
+    }
+
+    function applyTxBalanceEffect(tx, reverse = false) {
+        if (tx.type === 'STATEMENT') return;
+        const mult = reverse ? -1 : 1;
+        const acc = state.accounts.find(a => a.id === tx.accountId);
+        if (!acc) return;
+
+        if (tx.type === 'INCOME') {
+            acc.balance += tx.amount * mult;
+        } else if (tx.type === 'EXPENSE') {
+            acc.balance -= tx.amount * mult;
+        } else if (tx.type === 'TRANSFER') {
+            acc.balance -= tx.amount * mult;
+            const toAcc = state.accounts.find(a => a.id === tx.toAccountId);
+            if (toAcc) {
+                const creditAmt = (tx.toAmount && acc.currency !== toAcc.currency) ? tx.toAmount : tx.amount;
+                toAcc.balance += creditAmt * mult;
+
+                if (toAcc.group === 'CREDIT CARDS' && toAcc.billedDue > 0) {
+                    toAcc.billedDue = Math.max(0, toAcc.billedDue - (creditAmt * mult));
+                } else if (toAcc.group === 'EMI LOANS') {
+                    toAcc.paidInstallments = Math.max(0, (toAcc.paidInstallments || 0) + (1 * mult));
+                } else if (toAcc.group === 'CHITTY') {
+                    toAcc.paidMonths = Math.max(0, (toAcc.paidMonths || 0) + (1 * mult));
+                }
+            }
+        }
+    }
+
+    function saveTransactionForm() {
+        const editId = document.getElementById('tx-edit-id').value;
+        const type = document.getElementById('tx-entry-type').value;
+        const amount = parseFloat(document.getElementById('tx-amount').value);
+        const accountId = document.getElementById('tx-account').value;
+        const toAccountId = type === 'TRANSFER' ? document.getElementById('tx-to-account').value : null;
+        const toAmount = parseFloat(document.getElementById('tx-to-amount').value) || null;
+        const note = document.getElementById('tx-note').value.trim();
+        const date = document.getElementById('tx-date').value;
+
+        if (!amount || amount <= 0) return showToast('Please enter a valid amount');
+        if (type === 'TRANSFER' && accountId === toAccountId) return showToast('Select two different accounts');
+
+        const splits = [];
+        document.querySelectorAll('#split-lines-wrap .split-item').forEach(el => {
+            const btn = el.querySelector('.split-cat-btn');
+            const sAmt = parseFloat(el.querySelector('.sp-amt').value);
+            const sNote = el.querySelector('.sp-note').value.trim();
+            if (sAmt > 0) {
+                splits.push({
+                    cat: btn.dataset.upper || '',
+                    sub: btn.dataset.sub || '',
+                    note: sNote,
+                    amt: sAmt
+                });
+            }
+        });
+
+        if (editId) {
+            const idx = state.transactions.findIndex(t => t.id === editId);
+            if (idx > -1) {
+                applyTxBalanceEffect(state.transactions[idx], true);
+                state.transactions.splice(idx, 1);
+            }
+        }
+
+        const txObj = {
+            id: editId || 'tx_' + Date.now(),
+            type,
+            amount,
+            accountId,
+            toAccountId,
+            toAmount,
+            category: type === 'TRANSFER' ? '' : selectedMainUpper,
+            subCategory: type === 'TRANSFER' ? '' : selectedMainSub,
+            note,
+            date,
+            splits
+        };
+
+        applyTxBalanceEffect(txObj, false);
+        state.transactions.push(txObj);
+        persistState();
+        showToast('Transaction recorded');
+
+        if (activeLedgerId) openLedgerDetail(activeLedgerId);
+        else switchBottomTab('accounts');
+    }
+
+    function deleteCurrentTx() {
+        const editId = document.getElementById('tx-edit-id').value;
+        const idx = state.transactions.findIndex(t => t.id === editId);
+        if (idx > -1) {
+            applyTxBalanceEffect(state.transactions[idx], true);
+            state.transactions.splice(idx, 1);
+            persistState();
+            showToast('Transaction deleted');
+            if (activeLedgerId) openLedgerDetail(activeLedgerId);
+            else switchBottomTab('accounts');
+        }
+    }
+
+    // =========================================================================
+    // ACCOUNT LEDGER CREATE / EDIT / DELETE + EMI / CHITTY / CC ACTIONS
+    // =========================================================================
+    function openNewAccountModal() {
+        document.getElementById('acc-edit-id').value = '';
+        document.getElementById('acc-form-title').textContent = 'New Account';
+        document.getElementById('acc-name').value = '';
+        document.getElementById('acc-desc').value = '';
+        document.getElementById('acc-group').value = 'BANK & CASH';
+        document.getElementById('acc-currency').value = 'SAR';
+        document.getElementById('acc-balance').value = '';
+        document.getElementById('cc-limit').value = '';
+        document.getElementById('cc-billed-due').value = '0';
+        document.getElementById('cc-due-date').value = '';
+        document.getElementById('emi-principal').value = '';
+        document.getElementById('emi-total-inst').value = '';
+        document.getElementById('emi-regular-amt').value = '';
+        document.getElementById('emi-last-amt').value = '';
+        document.getElementById('emi-paid-inst').value = '0';
+        document.getElementById('chitty-value').value = '';
+        document.getElementById('chitty-monthly').value = '';
+        document.getElementById('chitty-total-months').value = '';
+        document.getElementById('chitty-paid-months').value = '0';
+        document.getElementById('chitty-prize-status').value = 'UNPRIZED';
+        document.getElementById('acc-delete-wrap').style.display = 'none';
+
+        updateAccountFormFields();
+        document.getElementById('modal-account-form').classList.add('active');
+    }
+
+    function openEditLedgerModal() {
+        const acc = state.accounts.find(a => a.id === activeLedgerId);
+        if (!acc) return;
+
+        document.getElementById('acc-edit-id').value = acc.id;
+        document.getElementById('acc-form-title').textContent = 'Edit Ledger';
+        document.getElementById('acc-name').value = acc.name;
+        document.getElementById('acc-desc').value = acc.desc || '';
+        document.getElementById('acc-group').value = acc.group;
+        document.getElementById('acc-currency').value = acc.currency;
+        document.getElementById('acc-balance').value = acc.balance;
+
+        document.getElementById('cc-limit').value = acc.creditLimit || '';
+        document.getElementById('cc-billed-due').value = acc.billedDue || 0;
+        document.getElementById('cc-due-date').value = acc.dueDate || '';
+
+        document.getElementById('emi-principal').value = acc.principal || '';
+        document.getElementById('emi-total-inst').value = acc.totalInstallments || '';
+        document.getElementById('emi-regular-amt').value = acc.regularAmount || '';
+        document.getElementById('emi-last-amt').value = acc.lastAmount || '';
+        document.getElementById('emi-paid-inst').value = acc.paidInstallments || 0;
+
+        document.getElementById('chitty-value').value = acc.chittyValue || '';
+        document.getElementById('chitty-monthly').value = acc.monthlyInstallment || '';
+        document.getElementById('chitty-total-months').value = acc.totalMonths || '';
+        document.getElementById('chitty-paid-months').value = acc.paidMonths || 0;
+        document.getElementById('chitty-prize-status').value = acc.prized ? 'PRIZED' : 'UNPRIZED';
+
+        document.getElementById('acc-delete-wrap').style.display = 'block';
+        updateAccountFormFields();
+        document.getElementById('modal-account-form').classList.add('active');
+    }
+
+    function updateAccountFormFields() {
+        const grp = document.getElementById('acc-group').value;
+        document.getElementById('cfg-credit-card').style.display = grp === 'CREDIT CARDS' ? 'block' : 'none';
+        document.getElementById('cfg-emi-loan').style.display = grp === 'EMI LOANS' ? 'block' : 'none';
+        document.getElementById('cfg-chitty').style.display = grp === 'CHITTY' ? 'block' : 'none';
+        document.getElementById('row-acc-balance').style.display = (grp === 'EMI LOANS' || grp === 'CHITTY') ? 'none' : 'flex';
+        document.getElementById('lbl-acc-balance').textContent = grp === 'CREDIT CARDS' ? 'Current Balance (-ve)' : 'Current Balance';
+    }
+
+    function recalcEmiPreview() {
+        const principal = parseFloat(document.getElementById('emi-principal').value) || 0;
+        const count = parseInt(document.getElementById('emi-total-inst').value) || 0;
+        const reg = parseFloat(document.getElementById('emi-regular-amt').value) || 0;
+        if (principal > 0 && count > 1 && reg > 0) {
+            const remainder = principal - (reg * (count - 1));
+            if (remainder > 0 && Math.abs(remainder - reg) > 0.01) {
+                document.getElementById('emi-last-amt').value = remainder.toFixed(2);
+            }
+        }
+    }
+
+    function saveAccountForm() {
+        const editId = document.getElementById('acc-edit-id').value;
+        const name = document.getElementById('acc-name').value.trim();
+        if (!name) return showToast('Enter an account name');
+
+        const group = document.getElementById('acc-group').value;
+        const currency = document.getElementById('acc-currency').value;
+        const desc = document.getElementById('acc-desc').value.trim();
+        let balance = parseFloat(document.getElementById('acc-balance').value) || 0;
+
+        const existing = editId ? state.accounts.find(a => a.id === editId) : null;
+        const acc = existing || { id: 'acc_' + Date.now() };
+
+        acc.name = name;
+        acc.desc = desc;
+        acc.group = group;
+        acc.currency = currency;
+        acc.balance = balance;
+
+        if (group === 'CREDIT CARDS') {
+            acc.creditLimit = parseFloat(document.getElementById('cc-limit').value) || 0;
+            acc.billedDue = parseFloat(document.getElementById('cc-billed-due').value) || 0;
+            acc.dueDate = document.getElementById('cc-due-date').value || '';
+        } else if (group === 'EMI LOANS') {
+            const principal = parseFloat(document.getElementById('emi-principal').value) || 0;
+            const totalInst = parseInt(document.getElementById('emi-total-inst').value) || 0;
+            const regAmt = parseFloat(document.getElementById('emi-regular-amt').value) || 0;
+            const lastAmtInput = parseFloat(document.getElementById('emi-last-amt').value);
+            const lastAmt = (!isNaN(lastAmtInput) && lastAmtInput > 0) ? lastAmtInput : regAmt;
+            const paidInst = parseInt(document.getElementById('emi-paid-inst').value) || 0;
+
+            let remainingDue = 0;
+            for (let i = paidInst + 1; i <= totalInst; i++) {
+                remainingDue += (i === totalInst) ? lastAmt : regAmt;
+            }
+
+            acc.principal = principal;
+            acc.totalInstallments = totalInst;
+            acc.regularAmount = regAmt;
+            acc.lastAmount = lastAmt;
+            acc.paidInstallments = paidInst;
+            acc.balance = -remainingDue;
+        } else if (group === 'CHITTY') {
+            const val = parseFloat(document.getElementById('chitty-value').value) || 0;
+            const monthly = parseFloat(document.getElementById('chitty-monthly').value) || 0;
+            const totalMos = parseInt(document.getElementById('chitty-total-months').value) || 0;
+            const paidMos = parseInt(document.getElementById('chitty-paid-months').value) || 0;
+            const isPrized = document.getElementById('chitty-prize-status').value === 'PRIZED';
+            const remMos = Math.max(0, totalMos - paidMos);
+
+            acc.chittyValue = val;
+            acc.monthlyInstallment = monthly;
+            acc.totalMonths = totalMos;
+            acc.paidMonths = paidMos;
+            acc.prized = isPrized;
+            if (isPrized && !acc.prizedMonth) acc.prizedMonth = paidMos || 1;
+            acc.balance = isPrized ? -(remMos * monthly) : (paidMos * monthly);
+        }
+
+        if (!existing) state.accounts.push(acc);
+
+        persistState();
+        closeOverlay('modal-account-form');
+        showToast(existing ? 'Ledger updated' : 'Account created');
+
+        if (activeLedgerId && existing) renderLedgerDetail();
+        else renderAccountsDashboard();
+    }
+
+    function deleteCurrentAccount() {
+        const editId = document.getElementById('acc-edit-id').value;
+        if (!editId) return;
+        state.accounts = state.accounts.filter(a => a.id !== editId);
+        state.transactions = state.transactions.filter(t => t.accountId !== editId && t.toAccountId !== editId);
+        persistState();
+        closeOverlay('modal-account-form');
+        showToast('Ledger deleted');
+        switchBottomTab('accounts');
+    }
+
+    // Pay Monthly EMI / Chitty Installment Modal
+    let currentInstTargetId = null;
+    let currentInstKind = 'EMI';
+
+    function openPayInstallmentModal(accId, kind) {
+        const acc = state.accounts.find(a => a.id === accId);
+        if (!acc) return;
+        currentInstTargetId = accId;
+        currentInstKind = kind;
+
+        const paid = kind === 'EMI' ? (acc.paidInstallments || 0) : (acc.paidMonths || 0);
+        const total = kind === 'EMI' ? (acc.totalInstallments || 0) : (acc.totalMonths || 0);
+        const nextNum = paid + 1;
+        const isFinal = kind === 'EMI' && nextNum === total && acc.lastAmount > 0;
+        const amt = kind === 'EMI'
+            ? (isFinal ? acc.lastAmount : (acc.regularAmount || 0))
+            : (acc.monthlyInstallment || 0);
+
+        document.getElementById('inst-modal-title').textContent = kind === 'EMI' ? 'Pay Monthly EMI' : 'Pay Chitty Installment';
+        document.getElementById('inst-num-display').value = `Installment #${nextNum} of ${total}`;
+        document.getElementById('inst-pay-amount').value = amt.toFixed(2);
+        document.getElementById('inst-pay-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('inst-final-note').textContent = isFinal
+            ? `Final Installment #${nextNum}: Adjusted closing amount applied.`
+            : '';
+
+        const srcSel = document.getElementById('inst-source-acc');
+        srcSel.innerHTML = '';
+        state.accounts
+            .filter(a => a.group === 'BANK & CASH' || a.group === 'FAMILY REMITTANCE')
+            .forEach(a => {
+                srcSel.innerHTML += `<option value="${a.id}" ${a.currency === acc.currency ? 'selected' : ''}>${a.name} (${formatCurrency(a.balance, a.currency)})</option>`;
+            });
+
+        document.getElementById('modal-pay-installment').classList.add('active');
+    }
+
+    function confirmPayInstallment() {
+        const targetAcc = state.accounts.find(a => a.id === currentInstTargetId);
+        const sourceAcc = state.accounts.find(a => a.id === document.getElementById('inst-source-acc').value);
+        const payAmt = parseFloat(document.getElementById('inst-pay-amount').value) || 0;
+        const date = document.getElementById('inst-pay-date').value;
+
+        if (!targetAcc || !sourceAcc || payAmt <= 0) return showToast('Invalid payment details');
+
+        const debitSourceAmt = convertCurrency(payAmt, targetAcc.currency, sourceAcc.currency);
+        const paid = currentInstKind === 'EMI' ? (targetAcc.paidInstallments || 0) : (targetAcc.paidMonths || 0);
+
+        const tx = {
+            id: 'tx_' + Date.now(),
+            type: 'TRANSFER',
+            amount: parseFloat(debitSourceAmt.toFixed(2)),
+            accountId: sourceAcc.id,
+            toAccountId: targetAcc.id,
+            toAmount: payAmt,
+            note: `${currentInstKind} Installment #${paid + 1}`,
+            date,
+            splits: []
+        };
+
+        applyTxBalanceEffect(tx, false);
+        state.transactions.push(tx);
+        persistState();
+        closeOverlay('modal-pay-installment');
+        renderLedgerDetail();
+        showToast('Installment recorded');
+    }
+
+    // Chitty Prized Payout
+    function openChittyPrizedModal(accId) {
+        const acc = state.accounts.find(a => a.id === accId);
+        if (!acc) return;
+
+        document.getElementById('chitty-prize-month').value = (acc.paidMonths || 0) + 1;
+        document.getElementById('chitty-prize-payout').value = (acc.chittyValue || 0).toFixed(2);
+        document.getElementById('chitty-prize-date').value = new Date().toISOString().split('T')[0];
+
+        const destSel = document.getElementById('chitty-prize-dest-acc');
+        destSel.innerHTML = '';
+        state.accounts
+            .filter(a => a.group === 'BANK & CASH' || a.group === 'FAMILY REMITTANCE')
+            .forEach(a => {
+                destSel.innerHTML += `<option value="${a.id}" ${a.currency === acc.currency ? 'selected' : ''}>${a.name} (${a.currency})</option>`;
+            });
+
+        document.getElementById('modal-chitty-prized').classList.add('active');
+    }
+
+    function confirmChittyPrized() {
+        const chittyAcc = state.accounts.find(a => a.id === activeLedgerId);
+        const destAcc = state.accounts.find(a => a.id === document.getElementById('chitty-prize-dest-acc').value);
+        const prizeMonth = parseInt(document.getElementById('chitty-prize-month').value) || 1;
+        const payoutAmt = parseFloat(document.getElementById('chitty-prize-payout').value) || 0;
+        const date = document.getElementById('chitty-prize-date').value;
+
+        if (!chittyAcc || !destAcc || payoutAmt <= 0) return showToast('Enter valid prize payout');
+
+        chittyAcc.prized = true;
+        chittyAcc.prizedMonth = prizeMonth;
+        chittyAcc.prizePayout = payoutAmt;
+
+        const remMonths = Math.max(0, (chittyAcc.totalMonths || 0) - (chittyAcc.paidMonths || 0));
+        chittyAcc.balance = -(remMonths * (chittyAcc.monthlyInstallment || 0));
+
+        const creditedDestAmt = convertCurrency(payoutAmt, chittyAcc.currency, destAcc.currency);
+        destAcc.balance += parseFloat(creditedDestAmt.toFixed(2));
+
+        state.transactions.push({
+            id: 'tx_' + Date.now(),
+            type: 'INCOME',
+            amount: parseFloat(creditedDestAmt.toFixed(2)),
+            accountId: destAcc.id,
+            category: 'Other Income',
+            subCategory: 'Chitty Prize Payout',
+            note: `${chittyAcc.name} (Month #${prizeMonth})`,
+            date,
+            splits: []
+        });
+
+        persistState();
+        closeOverlay('modal-chitty-prized');
+        renderLedgerDetail();
+        showToast('Chitty prize credited to account');
+    }
+
+    // Credit Card Statement Generation & Payment
+    function openGenerateStatementModal(accId) {
+        const acc = state.accounts.find(a => a.id === accId);
+        if (!acc) return;
+        const totalDebt = Math.abs(Math.min(0, acc.balance));
+        const unbilled = Math.max(0, totalDebt - (acc.billedDue || 0));
+
+        document.getElementById('stmt-amount').value = unbilled.toFixed(2);
+        const now = new Date();
+        document.getElementById('stmt-date').value = now.toISOString().split('T')[0];
+        const due = new Date(now.getTime() + 15 * 86400000);
+        document.getElementById('stmt-due-date').value = due.toISOString().split('T')[0];
+
+        document.getElementById('modal-cc-statement').classList.add('active');
+    }
+
+    function confirmGenerateStatement() {
+        const acc = state.accounts.find(a => a.id === activeLedgerId);
+        if (!acc) return;
+        const amt = parseFloat(document.getElementById('stmt-amount').value) || 0;
+        const sDate = document.getElementById('stmt-date').value;
+        const dDate = document.getElementById('stmt-due-date').value;
+        if (amt <= 0) return showToast('No unbilled spends to generate');
+
+        acc.billedDue = (acc.billedDue || 0) + amt;
+        acc.dueDate = dDate;
+
+        state.transactions.push({
+            id: 'tx_' + Date.now(),
+            type: 'STATEMENT',
+            amount: amt,
+            accountId: acc.id,
+            note: `Statement Generated (Due ${dDate})`,
+            date: sDate,
+            splits: []
+        });
+
+        persistState();
+        closeOverlay('modal-cc-statement');
+        renderLedgerDetail();
+        showToast('Card statement generated');
+    }
+
+    function initiatePayCardStatement(accId) {
+        const acc = state.accounts.find(a => a.id === accId);
+        if (!acc) return;
+        openNewEntryTab('TRANSFER');
+        const bank = state.accounts.find(a => a.group === 'BANK & CASH' && a.currency === acc.currency)
+            || state.accounts.find(a => a.group === 'BANK & CASH');
+        if (bank) document.getElementById('tx-account').value = bank.id;
+        document.getElementById('tx-to-account').value = acc.id;
+        document.getElementById('tx-amount').value = (acc.billedDue || Math.abs(acc.balance)).toFixed(2);
+        document.getElementById('tx-note').value = 'Credit Card Statement Payment';
+        handleCrossCurrencyCheck();
+    }
+
+    // =========================================================================
+    // MENU / SETTINGS & CATEGORIES MANAGEMENT
+    // =========================================================================
+    function openMenuModal() {
+        document.getElementById('settings-ex-rate').value = state.exchangeRate;
+        document.getElementById('modal-menu').classList.add('active');
+    }
+
+    function updateExchangeRate(val) {
+        const r = parseFloat(val);
+        if (r > 0) {
+            state.exchangeRate = r;
+            persistState();
+            renderAccountsDashboard();
+            showToast(`Exchange rate updated: 1 SAR = ${r} INR`);
+        }
+    }
+
+    function exportBackupJSON() {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `LedgerPro_Backup_${new Date().toISOString().split('T')[0]}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('JSON Backup downloaded');
+    }
+
+    function confirmResetSampleData() {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        persistState();
+        closeOverlay('modal-menu');
+        switchBottomTab('accounts');
+        showToast('Sample data restored');
+    }
+
+    function openCategorySettingsModal() {
+        catSettingsType = 'EXPENSE';
+        switchCatSettingsType('EXPENSE');
+        document.getElementById('modal-cat-settings').classList.add('active');
+    }
+
+    function switchCatSettingsType(type) {
+        catSettingsType = type;
+        document.getElementById('cat-mgr-EXPENSE').classList.toggle('active', type === 'EXPENSE');
+        document.getElementById('cat-mgr-INCOME').classList.toggle('active', type === 'INCOME');
+        renderCategorySettingsList();
+    }
+
+    function renderCategorySettingsList() {
+        const list = document.getElementById('cat-settings-list');
+        list.innerHTML = '';
+        const cats = state.categories[catSettingsType] || [];
+
+        cats.forEach(cat => {
+            const card = document.createElement('div');
+            card.className = 'form-card';
+            card.style.padding = '14px 16px';
+
+            const subsMarkup = (cat.subs || []).map((s, idx) => `
+                <span style="display:inline-flex; align-items:center; gap:5px; background:var(--bg); border:1px solid var(--border); padding:4px 10px; border-radius:999px; font-size:12px; font-weight:500;">
+                    ${s}
+                    <button type="button" onclick="deleteSubCatFromSettings('${cat.id}', ${idx})" style="border:none; background:none; color:var(--crimson); font-weight:700; cursor:pointer;">✕</button>
+                </span>
+            `).join('');
+
+            card.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-size:15px; font-weight:700;">${cat.name}</span>
+                    <button type="button" onclick="deleteUpperCatFromSettings('${cat.id}')" style="border:none; background:none; color:var(--crimson); font-size:12px; font-weight:600; cursor:pointer;">Delete</button>
+                </div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+                    ${subsMarkup || '<span style="font-size:11px; color:var(--muted);">No sub-categories</span>'}
+                </div>
+                <div style="display:flex; gap:6px;">
+                    <input type="text" id="add-sub-inp-${cat.id}" placeholder="New sub-category..." style="flex:1; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:7px 10px; font-size:12px; outline:none;">
+                    <button type="button" class="pill-btn lime" style="padding:6px 11px; font-size:11px;" onclick="addSubCatFromSettings('${cat.id}')">+ Sub</button>
+                </div>
+            `;
+            list.appendChild(card);
+        });
+    }
+
+    function addUpperCategory() {
+        const inp = document.getElementById('new-upper-cat-input');
+        const name = inp.value.trim();
+        if (!name) return showToast('Enter category name');
+        state.categories[catSettingsType].push({
+            id: 'cat_' + Date.now(),
+            name,
+            subs: []
+        });
+        inp.value = '';
+        persistState();
+        renderCategorySettingsList();
+        showToast('Category added');
+    }
+
+    function deleteUpperCatFromSettings(catId) {
+        state.categories[catSettingsType] = state.categories[catSettingsType].filter(c => c.id !== catId);
+        persistState();
+        renderCategorySettingsList();
+        showToast('Category removed');
+    }
+
+    function addSubCatFromSettings(catId) {
+        const inp = document.getElementById(`add-sub-inp-${catId}`);
+        const val = inp.value.trim();
+        if (!val) return showToast('Enter sub-category name');
+        const cat = state.categories[catSettingsType].find(c => c.id === catId);
+        if (cat) {
+            if (!cat.subs) cat.subs = [];
+            cat.subs.push(val);
+            persistState();
+            renderCategorySettingsList();
+            showToast('Sub-category added');
+        }
+    }
+
+    function deleteSubCatFromSettings(catId, subIdx) {
+        const cat = state.categories[catSettingsType].find(c => c.id === catId);
+        if (cat && cat.subs) {
+            cat.subs.splice(subIdx, 1);
+            persistState();
+            renderCategorySettingsList();
+        }
+    }
+
+    // =========================================================================
+    // REPORTS & ANALYTICS DASHBOARD (MATCHING REFERENCE LAYOUTS)
+    // =========================================================================
+    function openReportsView() {
+        setActiveBottomNav('nav-accounts');
+        showSection('view-reports');
+        renderReportsSuite();
+    }
+
+    function toggleReportCurrency() {
+        reportCurrency = reportCurrency === 'SAR' ? 'INR' : 'SAR';
+        renderReportsSuite();
+    }
+
+    function shiftReportMonth(delta) {
+        reportDate = new Date(reportDate.getFullYear(), reportDate.getMonth() + delta, 1);
+        highlightedSliceIdx = -1;
+        renderReportsSuite();
+    }
+
+    function setReportDonutType(type) {
+        reportDonutType = type;
+        highlightedSliceIdx = -1;
+        document.getElementById('rep-tab-INCOME').classList.toggle('active', type === 'INCOME');
+        document.getElementById('rep-tab-EXPENSE').classList.toggle('active', type === 'EXPENSE');
+        renderReportsSuite();
+    }
+
+    function toggleReportGranularity() {
+        reportBySubCategory = !reportBySubCategory;
+        highlightedSliceIdx = -1;
+        document.getElementById('rep-change-label').textContent =
+            reportBySubCategory ? 'Change: Sub-Category' : 'Change: Category';
+        renderReportsSuite();
+    }
+
+    function renderReportsSuite() {
+        document.getElementById('rep-curr-label').textContent = reportCurrency;
+        const year = reportDate.getFullYear();
+        const monthIdx = reportDate.getMonth();
+        const monthName = reportDate.toLocaleString('en-US', { month: 'long' });
+        const shortMonth = reportDate.toLocaleString('en-US', { month: 'short' });
+        const lastDay = new Date(year, monthIdx + 1, 0).getDate();
+
+        document.getElementById('rep-period-label').textContent = `${monthName} ${year}`;
+        document.getElementById('rep-range-sub').textContent = `1–${lastDay} ${shortMonth} ${year}`;
+
+        // 1. Net Worth & Accounts Summary Card
+        let myAccounts = 0;
+        let receivables = 0;
+        let payables = 0;
+
+        state.accounts.forEach(acc => {
+            const val = convertCurrency(acc.balance, acc.currency, reportCurrency);
+            if (acc.group === 'BANK & CASH' || acc.group === 'FAMILY REMITTANCE') {
+                myAccounts += val;
+            } else if (acc.group === 'RECEIVABLES' || (acc.group === 'CHITTY' && val > 0)) {
+                receivables += val;
+            } else if (val < 0) {
+                payables += Math.abs(val);
+            }
+        });
+
+        const netSummary = (myAccounts + receivables) - payables;
+        const maxAssetBar = Math.max(myAccounts + receivables, payables, 1);
+        const assetBarPct = Math.min(100, Math.round(((myAccounts + receivables) / maxAssetBar) * 100));
+        const payableBarPct = Math.min(100, Math.round((payables / maxAssetBar) * 100));
+
+        document.getElementById('report-networth-card').innerHTML = `
+            <div class="nw-grid">
+                <div class="nw-left">
+                    <div class="nw-main-lbl">MY ACCOUNTS</div>
+                    <div class="nw-main-val">${formatCurrency(myAccounts, reportCurrency)}</div>
+                    <div class="nw-sub-row">
+                        <div>
+                            <div class="nw-main-lbl">RECEIVABLES</div>
+                            <div style="font-size:16px; font-weight:700; color:var(--emerald); margin-top:2px;">${formatCurrency(receivables, reportCurrency)}</div>
+                        </div>
+                        <div class="nw-divider"></div>
+                        <div>
+                            <div class="nw-main-lbl">PAYABLES</div>
+                            <div style="font-size:16px; font-weight:700; color:var(--crimson); margin-top:2px;">-${formatCurrency(payables, reportCurrency)}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dual-bars">
+                    <div class="v-bar-track" title="Assets & Receivables">
+                        <div class="v-bar-fill lime" style="height:${Math.max(8, assetBarPct)}%;"></div>
+                    </div>
+                    <div class="v-bar-track" title="Payables & Loans">
+                        <div class="v-bar-fill crimson" style="height:${Math.max(8, payableBarPct)}%;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="nw-footer">
+                <span style="font-size:12px; font-weight:800; letter-spacing:0.6px; color:var(--muted);">SUMMARY</span>
+                <span style="font-family:'Plus Jakarta Sans',sans-serif; font-size:18px; font-weight:800;" class="${netSummary < 0 ? 'text-crimson' : 'text-emerald'}">
+                    ${formatCurrency(netSummary, reportCurrency)}
+                </span>
+            </div>
+        `;
+
+        // 2. Monthly Cash Flow Card
+        const monthPrefix = `${year}-${String(monthIdx + 1).padStart(2, '0')}`;
+        const monthTxs = state.transactions.filter(t => t.date && t.date.startsWith(monthPrefix));
+
+        let mIncome = 0;
+        let mExpense = 0;
+        monthTxs.forEach(tx => {
+            const acc = state.accounts.find(a => a.id === tx.accountId);
+            const curr = acc ? acc.currency : 'SAR';
+            const val = convertCurrency(tx.amount, curr, reportCurrency);
+            if (tx.type === 'INCOME') mIncome += val;
+            else if (tx.type === 'EXPENSE') mExpense += val;
+        });
+
+        const netCashFlow = mIncome - mExpense;
+        const maxCf = Math.max(mIncome, mExpense, 1);
+        const incPct = Math.min(100, Math.round((mIncome / maxCf) * 100));
+        const expPct = Math.min(100, Math.round((mExpense / maxCf) * 100));
+
+        document.getElementById('report-cashflow-card').innerHTML = `
+            <div class="cf-header">
+                <span class="cf-month">${monthName}</span>
+                <span style="font-family:'Plus Jakarta Sans',sans-serif; font-size:17px; font-weight:800;" class="${netCashFlow < 0 ? 'text-crimson' : 'text-emerald'}">
+                    ${formatCurrency(netCashFlow, reportCurrency)}
+                </span>
+            </div>
+            <div class="cf-body">
+                <div class="cf-stat">
+                    <div class="nw-main-lbl">INCOME</div>
+                    <div style="font-size:18px; font-weight:800; color:var(--emerald); margin-top:3px;">${formatCurrency(mIncome, reportCurrency)}</div>
+                </div>
+                <div class="dual-bars">
+                    <div class="v-bar-track" title="Income">
+                        <div class="v-bar-fill lime" style="height:${mIncome > 0 ? Math.max(10, incPct) : 4}%;"></div>
+                    </div>
+                    <div class="v-bar-track" title="Expense">
+                        <div class="v-bar-fill crimson" style="height:${mExpense > 0 ? Math.max(10, expPct) : 4}%;"></div>
+                    </div>
+                </div>
+                <div class="cf-stat right">
+                    <div class="nw-main-lbl">EXPENSE</div>
+                    <div style="font-size:18px; font-weight:800; color:var(--crimson); margin-top:3px;">${formatCurrency(mExpense, reportCurrency)}</div>
+                </div>
+            </div>
+        `;
+
+        // 3. Category Distribution Donut Chart
+        const bucketMap = {};
+        monthTxs.filter(t => t.type === reportDonutType).forEach(tx => {
+            const acc = state.accounts.find(a => a.id === tx.accountId);
+            const curr = acc ? acc.currency : 'SAR';
+
+            if (tx.splits && tx.splits.length > 0) {
+                tx.splits.forEach(sp => {
+                    const key = reportBySubCategory
+                        ? (sp.sub || sp.cat || 'Uncategorized')
+                        : (sp.cat || 'Uncategorized');
+                    bucketMap[key] = (bucketMap[key] || 0) + convertCurrency(sp.amt, curr, reportCurrency);
+                });
+            } else {
+                const key = reportBySubCategory
+                    ? (tx.subCategory || tx.category || 'Uncategorized')
+                    : (tx.category || 'Uncategorized');
+                bucketMap[key] = (bucketMap[key] || 0) + convertCurrency(tx.amount, curr, reportCurrency);
+            }
+        });
+
+        const entries = Object.entries(bucketMap)
+            .map(([name, val]) => ({ name, val }))
+            .sort((a, b) => b.val - a.val);
+
+        const totalSliceVal = entries.reduce((s, e) => s + e.val, 0);
+        const palette = ['#8CE01E', '#1E4618', '#4ADE80', '#16A34A', '#A3E635', '#3F6212', '#65A30D'];
+
+        const donutBox = document.getElementById('donut-chart-container');
+        const listBox = document.getElementById('donut-breakdown-list');
+
+        if (entries.length === 0 || totalSliceVal <= 0) {
+            donutBox.innerHTML = `
+                <svg width="200" height="200" viewBox="0 0 200 200">
+                    <circle cx="100" cy="100" r="72" fill="none" stroke="#E2E9DF" stroke-width="26" stroke-dasharray="105 4 70 4 45 4 30 4 20 4"/>
+                </svg>
+                <div class="donut-center-label">
+                    <div class="donut-center-type">${reportDonutType}</div>
+                    <div class="donut-center-curr">${reportCurrency}</div>
+                    <div style="font-size:10px; color:var(--muted); margin-top:2px;">NO DATA</div>
+                </div>
+            `;
+            listBox.innerHTML = '<div style="text-align:center; padding:10px; font-size:12px; color:var(--muted);">No transactions recorded for this period.</div>';
+            return;
+        }
+
+        const radius = 72;
+        const circumference = 2 * Math.PI * radius;
+        let offsetAcc = 0;
+        let circlesMarkup = '';
+
+        entries.forEach((item, idx) => {
+            const fraction = item.val / totalSliceVal;
+            const dashLen = Math.max(2, fraction * circumference - 3);
+            const color = palette[idx % palette.length];
+            const isHighlighted = idx === highlightedSliceIdx;
+            const strokeW = isHighlighted ? 31 : 25;
+
+            circlesMarkup += `
+                <circle
+                    cx="100" cy="100" r="${radius}"
+                    fill="none"
+                    stroke="${color}"
+                    stroke-width="${strokeW}"
+                    stroke-dasharray="${dashLen} ${circumference}"
+                    stroke-dashoffset="${-offsetAcc}"
+                    transform="rotate(-90 100 100)"
+                    style="cursor:pointer; transition:all 0.2s ease;"
+                    onclick="highlightReportSlice(${idx})"
+                />
+            `;
+            offsetAcc += fraction * circumference;
+        });
+
+        const activeSlice = highlightedSliceIdx >= 0 ? entries[highlightedSliceIdx] : null;
+        donutBox.innerHTML = `
+            <svg width="210" height="210" viewBox="0 0 200 200">
+                ${circlesMarkup}
+            </svg>
+            <div class="donut-center-label">
+                <div class="donut-center-type">${activeSlice ? activeSlice.name : reportDonutType}</div>
+                <div class="donut-center-curr">${activeSlice ? formatCurrency(activeSlice.val, reportCurrency) : reportCurrency}</div>
+                <div style="font-size:10px; font-weight:700; color:var(--forest); margin-top:2px;">
+                    ${activeSlice ? Math.round((activeSlice.val / totalSliceVal) * 100) + '%' : formatCurrency(totalSliceVal, reportCurrency)}
+                </div>
+            </div>
+        `;
+
+        listBox.innerHTML = entries.map((item, idx) => {
+            const pct = Math.round((item.val / totalSliceVal) * 100);
+            const color = palette[idx % palette.length];
+            return `
+                <div class="cat-bar-row ${idx === highlightedSliceIdx ? 'highlighted' : ''}" onclick="highlightReportSlice(${idx})">
+                    <div class="cat-bar-top">
+                        <span>${item.name} (${pct}%)</span>
+                        <span>${formatCurrency(item.val, reportCurrency)}</span>
+                    </div>
+                    <div class="cat-progress-bg">
+                        <div class="cat-progress-fill" style="width:${pct}%; background:${color};"></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function highlightReportSlice(idx) {
+        highlightedSliceIdx = highlightedSliceIdx === idx ? -1 : idx;
+        renderReportsSuite();
+    }
+
+    // =========================================================================
+    // DEBIT / CREDIT PDF STATEMENT EXPORT (SINGLE & CONSOLIDATED)
+    // =========================================================================
+    function generateLedgerTableData(acc) {
+        const txs = state.transactions.filter(t => t.accountId === acc.id || t.toAccountId === acc.id);
+        let netMove = 0;
+        txs.forEach(t => {
+            if (t.type === 'STATEMENT') return;
+            if (t.type === 'INCOME') netMove += t.amount;
+            else if (t.type === 'EXPENSE') netMove -= t.amount;
+            else if (t.type === 'TRANSFER') {
+                if (t.accountId === acc.id) netMove -= t.amount;
+                else netMove += (t.toAmount || t.amount);
+            }
+        });
+
+        let running = acc.balance - netMove;
+        let totDr = 0;
+        let totCr = 0;
+
+        const rows = [[
+            '-',
+            'Opening Balance Brought Forward',
+            'OPENING',
+            '-',
+            '-',
+            `${running.toFixed(2)} ${acc.currency}`
+        ]];
+
+        txs.forEach(tx => {
+            let dr = 0;
+            let cr = 0;
+            const catPrefix = tx.category ? `[${tx.category}${tx.subCategory ? ' > ' + tx.subCategory : ''}] ` : '';
+            let desc = `${catPrefix}${tx.note || tx.type}`;
+
+            if (tx.type === 'INCOME') {
+                cr = tx.amount;
+                running += cr;
+            } else if (tx.type === 'EXPENSE') {
+                dr = tx.amount;
+                running -= dr;
+            } else if (tx.type === 'TRANSFER') {
+                if (tx.accountId === acc.id) {
+                    dr = tx.amount;
+                    running -= dr;
+                    const dest = state.accounts.find(a => a.id === tx.toAccountId);
+                    desc = `Transfer to ${dest ? dest.name : 'Account'}${tx.note ? ' - ' + tx.note : ''}`;
+                } else {
+                    cr = tx.toAmount || tx.amount;
+                    running += cr;
+                    const src = state.accounts.find(a => a.id === tx.accountId);
+                    desc = `Transfer from ${src ? src.name : 'Account'}${tx.note ? ' - ' + tx.note : ''}`;
+                }
+            }
+
+            totDr += dr;
+            totCr += cr;
+
+            rows.push([
+                tx.date || '-',
+                desc,
+                tx.type,
+                dr > 0 ? dr.toFixed(2) : '-',
+                cr > 0 ? cr.toFixed(2) : '-',
+                `${running.toFixed(2)} ${acc.currency}`
+            ]);
+        });
+
+        rows.push([
+            '',
+            'TOTAL DEBIT / CREDIT & CLOSING BALANCE',
+            '',
+            totDr.toFixed(2),
+            totCr.toFixed(2),
+            `${acc.balance.toFixed(2)} ${acc.currency}`
+        ]);
+
+        return rows;
+    }
+
+    function exportSingleLedgerPDF() {
+        const acc = state.accounts.find(a => a.id === activeLedgerId);
+        if (!acc || !window.jspdf) return showToast('Unable to generate PDF');
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const today = new Date().toISOString().split('T')[0];
+
+        doc.setFontSize(16);
+        doc.setTextColor(20, 25, 19);
+        doc.text(`Account Ledger Statement: ${acc.name}`, 14, 18);
+
+        doc.setFontSize(10);
+        doc.setTextColor(100, 112, 98);
+        doc.text(`Group: ${acc.group}  |  Currency: ${acc.currency}  |  Date: ${today}`, 14, 25);
+
+        const rows = generateLedgerTableData(acc);
+        doc.autoTable({
+            startY: 31,
+            head: [['Date', 'Particulars', 'Type', 'Debit (Dr)', 'Credit (Cr)', 'Balance']],
+            body: rows,
+            theme: 'grid',
+            headStyles: { fillColor: [30, 70, 24], textColor: [255, 255, 255] },
+            columnStyles: {
+                3: { halign: 'right' },
+                4: { halign: 'right' },
+                5: { halign: 'right', fontStyle: 'bold' }
+            },
+            didParseCell(data) {
+                if (data.row.index === rows.length - 1) {
+                    data.cell.styles.fillColor = [235, 249, 211];
+                    data.cell.styles.fontStyle = 'bold';
+                }
+            }
+        });
+
+        doc.save(`${acc.name.replace(/\s+/g, '_')}_Statement_${today}.pdf`);
+        showToast('Ledger PDF exported');
+    }
+
+    function exportAllLedgersPDF() {
+        if (!window.jspdf) return showToast('Unable to generate PDF');
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        const today = new Date().toISOString().split('T')[0];
+
+        doc.setFontSize(17);
+        doc.setTextColor(20, 25, 19);
+        doc.text('Consolidated Personal Finance Statement', 14, 18);
+
+        doc.setFontSize(10);
+        doc.setTextColor(100, 112, 98);
+        doc.text(`Generated: ${today}  |  Exchange Rate: 1 SAR = ${state.exchangeRate} INR`, 14, 25);
+
+        const summaryBody = state.accounts.map(acc => [
+            acc.name,
+            acc.group,
+            acc.currency,
+            acc.balance < 0 ? Math.abs(acc.balance).toFixed(2) : '-',
+            acc.balance >= 0 ? acc.balance.toFixed(2) : '-',
+            formatCurrency(convertCurrency(acc.balance, acc.currency, 'SAR'), 'SAR')
+        ]);
+
+        doc.autoTable({
+            startY: 31,
+            head: [['Account Name', 'Group', 'Curr', 'Debit Bal (Dr)', 'Credit Bal (Cr)', 'SAR Value']],
+            body: summaryBody,
+            theme: 'grid',
+            headStyles: { fillColor: [30, 70, 24], textColor: [255, 255, 255] },
+            columnStyles: {
+                3: { halign: 'right' },
+                4: { halign: 'right' },
+                5: { halign: 'right', fontStyle: 'bold' }
+            }
+        });
+
+        state.accounts.forEach(acc => {
+            doc.addPage();
+            doc.setFontSize(14);
+            doc.setTextColor(20, 25, 19);
+            doc.text(`Ledger: ${acc.name} (${acc.group})`, 14, 18);
+
+            doc.setFontSize(10);
+            doc.setTextColor(100, 112, 98);
+            doc.text(`Currency: ${acc.currency}  |  Closing Balance: ${formatCurrency(acc.balance, acc.currency)}`, 14, 24);
+
+            const rows = generateLedgerTableData(acc);
+            doc.autoTable({
+                startY: 29,
+                head: [['Date', 'Particulars', 'Type', 'Debit (Dr)', 'Credit (Cr)', 'Balance']],
+                body: rows,
+                theme: 'grid',
+                headStyles: { fillColor: [30, 70, 24], textColor: [255, 255, 255] },
+                columnStyles: {
+                    3: { halign: 'right' },
+                    4: { halign: 'right' },
+                    5: { halign: 'right', fontStyle: 'bold' }
+                },
+                didParseCell(data) {
+                    if (data.row.index === rows.length - 1) {
+                        data.cell.styles.fillColor = [235, 249, 211];
+                        data.cell.styles.fontStyle = 'bold';
+                    }
+                }
+            });
+        });
+
+        doc.save(`Consolidated_Ledgers_${today}.pdf`);
+        showToast('All ledgers PDF exported');
+    }
+
+    // Boot Application
+    window.onload = function () {
+        renderAccountsDashboard();
+    };
+</script>
+</body>
+</html>
